@@ -1,0 +1,3 @@
+# SpaceMIT TCM device permissions for AI inference workers
+KERNEL=="tcm", MODE="0666", GROUP="bianbu"
+KERNEL=="tcm_sync_mem", MODE="0666", GROUP="bianbu"

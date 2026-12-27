@@ -1,0 +1,17 @@
+ocr_detector:
+  ros__parameters:
+    box_threshold: 0.6
+    det_height: 640
+    det_model_path: config/models/ocr/PP-OCRv6_tiny_det_640x640.fp16.onnx
+    det_threshold: 0.3
+    det_width: 640
+    dictionary_path: config/models/ocr/ppocrv6_tiny_dict.txt
+    max_candidates: 256
+    max_text_lines: 32
+    nms_threshold: 0.5
+    observations_topic: /k1muse/perception/ocr/observations
+    rec_height: 48
+    rec_model_path: config/models/ocr/PP-OCRv6_tiny_rec_48x320.dynq.onnx
+    rec_output_logits: false
+    rec_width: 320
+    unclip_ratio: 2.0

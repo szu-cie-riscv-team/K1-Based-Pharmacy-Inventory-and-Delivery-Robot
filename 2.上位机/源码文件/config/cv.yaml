@@ -1,0 +1,9 @@
+cv_perception:
+  ros__parameters:
+    # Startup-only; enabled only by the existing task permit/control.
+    enable_perf_stats: false
+    cpu_core: 4  # zero-based CPU4 or CPU5; one decoding/executor thread
+    max_scan_hz: 5.0
+    max_frame_age_ms: 750
+    image_topic: /k1muse/front_camera/color/image_raw
+    observations_topic: /k1muse/perception/cv/observations

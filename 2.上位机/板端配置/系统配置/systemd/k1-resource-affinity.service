@@ -1,0 +1,11 @@
+[Unit]
+Description=K1 device interrupts on CPU7
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/k1-resource-affinity
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

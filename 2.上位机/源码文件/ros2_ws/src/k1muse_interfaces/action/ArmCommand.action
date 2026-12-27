@@ -1,0 +1,58 @@
+# Goal
+uint8 HOME=1
+uint8 MOVE_POSE=3
+uint8 GRIPPER=4
+uint8 GRIP=7
+uint8 TOP_PICK_HOLD=11
+uint8 TOP_PICK_PLACE_LEFT=12
+uint8 TOP_PICK_PLACE_RIGHT=13
+uint8 PLACE_LEFT=14
+uint8 PLACE_RIGHT=15
+uint8 TOP_PLACE_FROM_HOLD=16
+uint8 TOP_PLACE_FROM_LEFT=17
+uint8 TOP_PLACE_FROM_RIGHT=18
+uint8 FRONT_PLACE_FROM_HOLD=19
+uint8 FRONT_PLACE_FROM_LEFT=20
+uint8 FRONT_PLACE_FROM_RIGHT=21
+uint8 FRONT_PICK_HOLD=22
+uint8 FRONT_PICK_PLACE_LEFT=23
+uint8 FRONT_PICK_PLACE_RIGHT=24
+uint8 CARRY=25
+uint8 command
+# MOVE_POSE XYZ: TCP target in arm_base (m), +X forward/+Y left/+Z up.
+float32 x
+float32 y
+float32 z
+float32 roll
+float32 pitch
+float32 target_rad
+# Combo commands: measured lift travel; not a lift movement request.
+# TOP_PLACE_FROM_* and FRONT_PLACE_FROM_* XYZ is the final external release TCP.
+# FRONT_PICK_* XYZ is the final grasp TCP in arm_base.
+# PLACE_LEFT/RIGHT and CARRY use only this height (no XYZ payload).
+float32 expected_lift_z_m
+---
+# Result
+uint32 tick_ms
+uint8 exec_state
+uint8 events
+bool events_valid
+uint8 result
+uint8 reason
+uint8 fault_source
+uint8 diag_code
+bool exec_valid
+uint8 holding
+uint8 exec_step
+---
+# Feedback
+uint32 tick_ms
+uint8 exec_state
+uint8 events
+bool events_valid
+k1muse_interfaces/ArmStatus status
+bool exec_valid
+uint8 holding
+uint8 exec_step
+uint8 exec_step_count
+float32 exec_progress

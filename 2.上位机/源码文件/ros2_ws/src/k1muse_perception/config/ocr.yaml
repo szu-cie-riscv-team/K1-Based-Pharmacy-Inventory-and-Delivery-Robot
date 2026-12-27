@@ -1,0 +1,24 @@
+ocr_detector:
+  ros__parameters:
+    # Optional per-target inference timing; no timer or continuous OCR stream.
+    enable_perf_stats: false
+    # Opt-in from robot.launch.py / ai.launch.py: enable_ocr:=true (default false).
+    # Local SpaceMIT-compatible det/rec/dictionary bundle, relative to the repository root.
+    # No runtime downloads; external model inputs must be float32 NCHW.
+    det_model_path: config/models/ocr/PP-OCRv6_tiny_det_640x640.fp16.onnx
+    rec_model_path: config/models/ocr/PP-OCRv6_tiny_rec_48x320.dynq.onnx
+    dictionary_path: config/models/ocr/ppocrv6_tiny_dict.txt
+    det_width: 640
+    det_height: 640
+    rec_width: 320
+    rec_height: 48
+    det_threshold: 0.3
+    box_threshold: 0.6
+    unclip_ratio: 2.0
+    nms_threshold: 0.5
+    max_candidates: 256
+    max_text_lines: 32
+    # False for probabilities; true only if the rec output contains raw logits.
+    rec_output_logits: false
+    observations_topic: /k1muse/perception/ocr/observations
+    # CPU0, EP 1/1, ORT 1/1 and shared-EP-pool off are fixed implementation policy.

@@ -1,0 +1,18 @@
+# One task, one selected layer per medicine, at most three boxes in total.
+k1muse_interfaces/FetchItem[] items
+---
+# Terminal outcome is the Action status, not request admission.
+string message
+uint8 requested_quantity
+uint8 planned_quantity
+uint8 fetched_quantity
+uint8 delivered_quantity
+k1muse_interfaces/FetchItemResult[] items
+---
+string stage
+string drug_name
+string shelf_id
+uint32 layer
+uint8 planned_quantity
+uint8 fetched_quantity
+uint8 delivered_quantity

@@ -1,0 +1,12 @@
+local:
+  model_path: config/models/llm/Qwen3-0.6B-Q4_0.gguf
+  threads: 4
+  context_size: 1024
+  batch_size: 128
+  ubatch_size: 128
+  mmap: false
+  flash_attention: auto
+  poll_level: 0
+  max_tokens: 96
+  startup_timeout_ms: 60000
+  request_timeout_ms: 10000

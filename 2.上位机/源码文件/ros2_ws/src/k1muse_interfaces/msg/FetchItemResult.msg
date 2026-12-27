@@ -1,0 +1,6 @@
+string drug_name
+uint8 requested_quantity
+uint8 planned_quantity
+uint8 fetched_quantity
+uint8 delivered_quantity
+string reason

@@ -1,0 +1,31 @@
+web_operator:
+  ros__parameters:
+    maps_directory: config/maps
+    serial_device: /dev/mymcu
+    laser_device: /dev/mylidar
+    use_ekf: false
+    navigation_use_composition: true  # Isolated Nav2 container; false keeps separate processes.
+    imu_xyz: ""
+    imu_rpy: ""
+    debug_sequence_echo: false
+    mode_prepare_timeout_sec: 60.0
+
+# Foxglove 0.8.2 reads executor threads from this temporary startup node.
+dummy:
+  ros__parameters:
+    num_threads: 1
+
+foxglove_bridge:
+  ros__parameters:
+    port: 8765
+    address: 0.0.0.0
+    min_qos_depth: 1
+    max_qos_depth: 1
+    use_compression: false
+    include_hidden: false
+    disable_load_message: true
+    capabilities: [clientPublish, services]
+    send_buffer_limit: 20000000
+    topic_whitelist: ['^/k1muse/web/(state|intent_status|odom|imu|chassis|map|pose|global_path|local_path|scan|scan_pose|received_sequence)$']
+    client_topic_whitelist: ['^/k1muse/web/teleop$']
+    service_whitelist: ['^/k1muse/web/request$']

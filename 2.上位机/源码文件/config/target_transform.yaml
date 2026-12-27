@@ -1,0 +1,17 @@
+target_transform:
+  ros__parameters:
+    input_topic: /k1muse/perception/detections_3d
+    output_topic: /k1muse/perception/arm_targets
+    target_frame: arm_base
+    publish_mount_tf: true
+    stage_frame: lift_stage_link
+    camera_link_frame: front_camera_link
+    # Archived geometry; verify against the current camera driver origin/hardware.
+    camera_mount_xyz: [0.140406, 0.0, 0.0]
+    camera_mount_rpy: [0.0, 0.0, 0.0]
+    # User-confirmed stage -> arm command reference; no historical Z offset.
+    arm_mount_xyz: [0.030406, 0.0, 0.0]
+    arm_mount_rpy: [0.0, 0.0, 0.0]
+    # These are rigid frame transforms, independent of object dimensions.
+    # Surface-to-grasp compensation for the 0.050 m cube is configured in
+    # k1muse_manager/config/fetch.default.yaml: grasp.top.surface_to_tcp_xyz.

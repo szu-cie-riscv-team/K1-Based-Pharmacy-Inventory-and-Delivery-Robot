@@ -1,0 +1,38 @@
+yolo_detector:
+  ros__parameters:
+    # P01/P04: stage timings + all current-frame objects every ~5s.
+    # Startup-only; false skips statistics; does not enable inference.
+    enable_perf_stats: true
+    image_topic: /k1muse/front_camera/color/image_raw
+    detections_topic: /k1muse/perception/yolo/detections
+    perception_detections_topic: /k1muse/perception/detections
+    use_tracker: true
+    # Optional ByteTrack: thresholds use the existing >=0.2 detector candidates.
+    tracker.track_threshold: 0.1
+    tracker.new_track_threshold: 0.1
+    tracker.match_threshold: 0.8
+    tracker.lost_buffer_frames: 30
+
+    # Four-drug INT8 detection model (amoxilin, buluofen, jiujing, ganmaoling).
+    model_path: config/models/vision/med4/k1_320.q.onnx
+    labels_path: config/models/vision/med4/labels.txt
+    # Three stride-8/16/32 branches, each: DFL logits (64), class probabilities
+    # (4: amoxilin, buluofen, jiujing, ganmaoling), score sum (1). FP32 I/O.
+    output_format: yolov8_dfl_9outputs
+    input_width: 320
+    input_height: 320
+    input_tensor_type: float32
+    input_color_order: rgb
+    letterbox_padding_value: 114
+    normalize_scale: 0.00392156862745098
+
+    confidence_threshold: 0.1
+    nms_iou_threshold: 0.45
+    max_detections: 100
+
+    ort_intra_threads: 1
+    ort_inter_threads: 1
+    ep_intra_threads: 3
+    ep_inter_threads: 1
+    # OCR worker uses CPU0; YOLO EP uses CPU1-3 when OCR is enabled.
+    ep_intra_thread_affinity: "1;2;3"

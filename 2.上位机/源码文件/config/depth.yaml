@@ -1,0 +1,14 @@
+depth_fusion:
+  ros__parameters:
+    detections_topic: /k1muse/perception/detections
+    depth_topic: /k1muse/front_camera/aligned_depth_to_color/image_raw
+    camera_info_topic: /k1muse/front_camera/aligned_depth_to_color/camera_info
+    output_topic: /k1muse/perception/detections_3d
+    qr_requests_topic: /k1muse/perception/qr_depth/requests
+    qr_output_topic: /k1muse/perception/qr_depth/points
+    algorithm: roi_median
+    center_window_size: 5
+    min_valid_count: 3
+    min_depth_m: 0.1
+    max_depth_m: 2.0
+    sync_queue_size: 32

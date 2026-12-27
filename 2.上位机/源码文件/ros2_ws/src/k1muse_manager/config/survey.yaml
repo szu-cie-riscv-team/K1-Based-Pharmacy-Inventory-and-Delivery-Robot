@@ -1,0 +1,14 @@
+# Task YAML, startup read-only. Enable only with measured shared motion geometry.
+enabled: false
+# Optional class_id is only for legacy levels without fetch.class_id.
+roi: [0.0, 0.0, 1.0, 1.0]
+confirm_observations: 2
+# Required when enabled. Set from measured along-shelf box positions.
+match_distance_m: null
+max_frame_gap_sec: 1.0
+max_frame_gap_distance_m: 0.02
+sweep_speed_mps: 0.04
+max_rescans: 0
+edge_adjust_max_m: 0.03
+distance_adjust_step_m: 0.03
+distance_range_m: null

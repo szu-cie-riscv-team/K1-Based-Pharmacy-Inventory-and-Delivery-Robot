@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""One-shot K1 device IRQ placement. No daemon, hardware commands or CPU isolation."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+
+STATE = Path('/var/lib/k1muse/irq-affinity-before.json')
+DEVICES = re.compile(r'xhci-hcd|UART\d+|\bmmc\d+\b|pvrsrvkm|DPU_ONLINE|\.hdmi')
+
+
+def selected():
+    for line in Path('/proc/interrupts').read_text().splitlines():
+        words = line.split()
+        if not words or not words[0].rstrip(':').isdigit():
+            continue
+        if 'SiFive PLIC' not in line or not DEVICES.search(line):
+            continue
+        irq = words[0].rstrip(':')
+        identity = (Path('/sys/kernel/irq') / irq / 'actions').read_text().strip()
+        yield irq, identity, Path('/proc/irq') / irq
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--restore', action='store_true')
+    args = parser.parse_args()
+    if not args.check and os.geteuid() != 0:
+        raise SystemExit('Run this fixed helper as root.')
+    previous = json.loads(STATE.read_text()) if STATE.exists() else {}
+    rows = []
+    for irq, identity, directory in selected():
+        mask = directory / 'smp_affinity_list'
+        original = mask.read_text().strip()
+        if not args.check:
+            if args.restore and identity not in previous:
+                continue
+            if not args.restore and identity not in previous:
+                previous[identity] = original
+                STATE.parent.mkdir(parents=True, exist_ok=True)
+                temporary = STATE.with_suffix('.tmp')
+                temporary.write_text(json.dumps(previous, indent=2) + '\n')
+                temporary.chmod(0o600)
+                temporary.replace(STATE)
+            target = previous[identity] if args.restore else '7'
+            mask.write_text(target + '\n')
+        effective = (directory / 'effective_affinity_list').read_text().strip()
+        rows.append({'irq': int(irq), 'device': identity,
+                     'allowed': mask.read_text().strip(), 'effective': effective})
+        if not args.check and not args.restore and effective != '7':
+            raise SystemExit('IRQ placement did not take effect: ' + json.dumps(rows[-1]))
+    print(json.dumps({'restore': args.restore, 'check_only': args.check, 'irqs': rows}))
+
+
+if __name__ == '__main__':
+    main()

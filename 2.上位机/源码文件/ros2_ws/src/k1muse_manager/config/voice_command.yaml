@@ -1,0 +1,5 @@
+voice_command:
+  ros__parameters:
+    address_word: "小赛"
+    navigate_word: "去"
+    cancel_navigation_word: "取消导航"

@@ -1,0 +1,18 @@
+{
+  "valid": [
+    {"input":{"drugs":[]},"drugs":[]},
+    {"input":{"drugs":[{"name":" 新药甲 ","aliases":["甲药","甲药","新药甲"]},{"name":"新药乙"}]},"drugs":[{"name":"新药甲","aliases":["甲药"]},{"name":"新药乙","aliases":[]}]}
+  ],
+  "invalid": [
+    {"drugs":[{"name":" "}]},
+    {"drugs":[{"name":"甲"},{"name":"甲"}]},
+    {"drugs":[{"name":"甲","aliases":["乙"]},{"name":"乙"}]},
+    {"drugs":[{"name":"甲"},{"name":"乙","aliases":["甲"]}]},
+    {"drugs":[{"name":"甲","aliases":["别称"]},{"name":"乙","aliases":["别称"]}]},
+    {"drugs":[{"name":123}]},
+    {"drugs":[{"name":true}]},
+    {"drugs":[{"name":"甲","aliases":null}]},
+    {"drugs":[],"revision":1},
+    {"drugs":[{"name":"甲","answer":"有"}]}
+  ]
+}

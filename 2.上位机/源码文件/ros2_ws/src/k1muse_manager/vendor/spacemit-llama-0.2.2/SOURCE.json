@@ -1,0 +1,21 @@
+{
+  "upstream": "https://github.com/spacemit-com/llama.cpp",
+  "commit": "51c81f90f0b7f15e13d6f10376fbc95da210104e",
+  "tag": "v0.2.2",
+  "headers": [
+    "common/chat.h",
+    "common/common.h",
+    "common/jinja/caps.h",
+    "common/jinja/lexer.h",
+    "common/jinja/parser.h",
+    "common/jinja/runtime.h",
+    "common/jinja/string.h",
+    "common/jinja/utils.h",
+    "common/jinja/value.h",
+    "common/json-schema-to-grammar.h",
+    "common/peg-parser.h",
+    "vendor/nlohmann/json.hpp",
+    "vendor/nlohmann/json_fwd.hpp"
+  ],
+  "purpose": "Matching private common/chat and schema headers; dynamically link the installed official common library; do not compile vendor sources."
+}

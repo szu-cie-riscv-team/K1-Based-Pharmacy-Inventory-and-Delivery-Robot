@@ -1,0 +1,13 @@
+drugs:
+- name: 阿莫西林
+  aliases: [阿, 莫, 西, 林]
+  ocr_keywords: [阿莫西林, 西林]
+- name: 感冒灵颗粒
+  aliases: [感, 冒, 灵, 颗, 粒]
+  ocr_keywords: [感冒灵颗粒, 感冒灵, 感冒, 颗粒]
+- name: 布洛芬胶囊
+  aliases: [布, 洛, 芬, 胶, 囊]
+  ocr_keywords: [布洛芬胶囊, 布洛芬]
+- name: 酒精
+  aliases: [酒, 精]
+  ocr_keywords: [乙醇, 酒精]

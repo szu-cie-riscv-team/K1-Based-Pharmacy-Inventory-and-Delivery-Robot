@@ -1,0 +1,26 @@
+voice_input:
+  ros__parameters:
+    # P04: time only the successful streaming KWS detect call; ASR logs unchanged.
+    enable_perf_stats: false
+    capture_device: "plughw:CARD=Y1076,DEV=0"
+    # Capture worker uses KWS CPU1 in wake_wait, then VAD CPU4 in speech.
+    vad_cpu: 4
+    asr_cpu_ids: [2, 3]
+    kws_cpu: 1
+    kws_encoder_model: config/models/kws/wenetspeech-3.3m/encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+    kws_decoder_model: config/models/kws/wenetspeech-3.3m/decoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+    kws_joiner_model: config/models/kws/wenetspeech-3.3m/joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+    kws_tokens_file: config/models/kws/wenetspeech-3.3m/tokens.txt
+    # Empty resolves to this package's installed config/wake_keywords.txt.
+    kws_keywords_file: ""
+    kws_threshold: 0.25
+    wake_command_timeout_ms: 5000
+    transcript_topic: "/k1muse/voice/transcript"
+    # SpaceMIT Silero preset: directory containing silero_vad.onnx.
+    # Capture contract: 16 kHz, mono S16_LE, 512 samples (32 ms) per frame.
+    vad_model_dir: "config/models/vad/silero/"
+    vad_trigger_threshold: 0.50
+    vad_stop_threshold: 0.35
+    # SpaceMIT SenseVoice preset: model_quant_optimized.onnx, tokens.txt, am.mvn.
+    # Use the SDK model bundle together; recognition language is zh in the node.
+    asr_model_dir: "config/models/asr/sensevoice/"

@@ -1,0 +1,7 @@
+# Host test variances, NOT measured chassis covariances. K1 calibration pending.
+chassis_odometry:
+  ros__parameters:
+    publish_tf: true
+    odom_frame_id: odom
+    # vx, vy [(m/s)^2], omega [(rad/s)^2]
+    twist_variance: [0.0004, 0.0004, 0.01]

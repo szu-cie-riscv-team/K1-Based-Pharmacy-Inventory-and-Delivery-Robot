@@ -1,0 +1,136 @@
+# Task configuration, not a ROS parameter file. Fill measured scene values before enabling.
+enabled: false
+calibration_confirmed: false
+wake_feedback:
+  enabled: true
+  open_rad: 0.5  # Empty ready gripper: small open, then position-close to 0 rad.
+route:
+  return_point: '建图起点'
+geometry:
+  lift_zero_height_m: 0.222
+  # Measured platform height at lift travel z=0 above the chassis/ground origin.
+  # Filled from the validated 30/60cm shelf travels .078/.378; re-measure before reuse.
+  # Fill measured color optical centre/rotation in base_link; no identity fallback.
+  color_optical_origin_xy_in_base_m: []
+  color_optical_to_base_quaternion_xyzw: []
+search:
+  timeout_sec: 20.0
+  withdraw_m: 0.0
+  speed_mps: 0.04
+  coarse_lateral_speed_mps: 0.06  # Measured shelf centering only.
+  yaw_speed_radps: 0.15
+  position_tolerance_m: 0.015
+  yaw_tolerance_rad: 0.03
+navigation:
+  observation_distance_m: 0.30  # Desired camera parking distance, not measured by QR.
+approach:
+  enabled: false  # Front measured XY alignment; top always uses preferred_tcp_xyz.
+  target_distance_m: 0.25  # Camera forward = optical Z, right = optical X.
+  min_distance_m: 0.20
+  max_distance_m: 0.28
+  lateral_tolerance_m: 0.04
+  max_step_m: 0.20  # XY correction cap; first shelf approach uses its own measured-leg limit.
+  max_travel_m: 0.50  # Inward/retreat bound from the initial observation line; inward also respects shelf clearance.
+  min_shelf_clearance_m: 0.12  # Camera to configured shelf front; account for base footprint.
+qr:
+  no_qr: false  # true: skip physical QR scanning; use configured search bounds and navigation.
+  lateral_tolerance_m: 0.03  # Left QR, robot Y; metres.
+  max_lateral_travel_m: 0.30  # Sum of at most two measured corrections.
+  alignment_timeout_sec: 15.0  # Includes motion, settle and depth reobservation.
+  max_frame_age_sec: 1.0  # RGB source age; CV default is 5 Hz with no image queue.
+framing:
+  target_u_ratio: 0.60  # Starts measured right-marker depth alignment, not scan completion.
+  tolerance_u_ratio: 0.05
+  timeout_sec: 10.0
+  # Keep the first eligible track; switch only after >2s missing, on a fresh frame.
+  max_frame_age_sec: 1.0
+limits:
+  status_max_age_sec: 0.5
+  observation_max_age_sec: 1.0
+  observation_timeout_sec: 5.0
+  step_timeout_sec: 60.0
+  navigation_timeout_sec: 120.0
+  service_timeout_sec: 3.0
+  local_timeout_sec: 1000.0
+  max_align_attempts: 8
+  min_confidence: 0.2
+# Map/shelf/layer/drug/ROI/search bounds come from warehouse JSON; 取送 grasp mode is selected below.
+grasp:
+  mode: front  # front or top; restart the launch group after changing.
+  front:
+    calibration_confirmed: false
+    surface_to_tcp_xyz: [0.025, 0.0, 0.0]
+    pose_min_xyz: [0.0, 0.0, 0.0]
+    pose_max_xyz: [0.0, 0.0, 0.0]
+    approach_m: 0.05
+    lift_m: 0.05
+    roll: 1.5707963267948966
+    pitch: 0.0
+    open_rad: 1.3
+    preferred_tcp_xyz: [0.358, 0.0, 0.092]  # Used only after a rejected front pick.
+    align_lift: true  # After XY alignment, keep current height if IK permits; otherwise choose nearest.
+    poses:
+      transport: [0.151602476, -0.000176812, 0.049272274, 1.5, 1.4]  # MOVE_POSE only; preserves grip.
+      ready: [0.0, 0.0, 0.0, 0.0, 0.0]
+      carry: [0.0, 0.0, 0.0, 0.0, 0.0]
+    pick:
+      - {id: front_ready, type: pose, target: ready}
+      - {id: front_open, type: open}
+      - {id: front_approach, type: pose, target: approach}
+      - {id: front_contact, type: pose, target: contact}
+      - {id: front_grip, type: grip}
+    exit:
+      - {id: front_retract, type: pose, target: approach}
+      - {id: front_carry, type: pose, target: carry}
+  top:
+    calibration_confirmed: false
+    # Surface in arm_base -> TCP. Firmware owns top approach, retreat and placement.
+    surface_to_tcp_xyz: [0.025, 0.0, 0.0]
+    preferred_tcp_xyz: [0.310, 0.0, -0.040]
+    poses:
+      transport: [0.151602476, -0.000176812, 0.049272274, 1.5, 1.4]
+      ready: [0.240, 0.0, 0.180, 0.0, 0.0]
+
+# 平台交付: enable after setting the platform ID and measured marker-to-release TCPs.
+# Offsets are in arm_base, in the order source hand/right/left; no platform height.
+delivery:
+  enabled: false
+  point_name: LandingPlatform
+  marker_id: null
+  camera_distance_m: 0.50
+  preferred_release_z_m: -0.04
+  alignment_tolerance_m: 0.01
+  marker_search_height_m: 0.60  # Platform height above floor; lift travel = height - lift_zero_height_m.
+  retreat_distance_m: 0.15  # Backward after unloading and arm ready; 0 skips.
+  release_offsets_m:
+    hand: null
+    right: null
+    left: null
+
+restock:
+  enabled: false
+  alignment_tolerance_m: 0.02
+  alignment_yaw_tolerance_rad: 0.08
+  # Restock requires the calibrated front profile. Rack placement uses firmware front placement.
+  # Each mapped drug requires at least one confirmed layer.
+  yolo_drug_map:
+    amoxilin: 阿莫西林
+    buluofen: 布洛芬胶囊
+    jiujing: 酒精
+    ganmaoling: 感冒灵颗粒
+  # Optional platform.min_camera_to_marker_m: calibrated optical centre to marker
+  # at the closest permitted pick pose. Defaults to delivery.camera_distance_m.
+  # Set only in a separate single-drug test configuration.
+  drug_override: ""
+  # A/2 geometry for the four 5 cm labelled cubes. Front release needs a bench test.
+  placement_profile:
+    size_m: [0.05, 0.05, 0.05]
+    release_tcp_offset_m: [0.0, 0.0, 0.025]  # Cube centre, verify with front release.
+    side_margin_m: 0.05
+    observe_lift_offset_m: 0.06
+    place_lift_offset_m: -0.025
+    release_y_m: 0.035
+    place_base_distance_m: 0.405406
+  # Register each measured front edge after confirming front insertion and withdrawal clearance.
+  # layers:
+  #   - {shelf_id: A, layer: 2, front_edge_y_m: 0.0}

@@ -1,0 +1,14 @@
+# Names and explicit aliases for the same drug; warehouse locations are separate.
+drugs:
+  - name: "阿莫西林"
+    aliases: []
+    ocr_keywords: [阿莫西林, 西林]
+  - name: "感冒灵颗粒"
+    aliases: []
+    ocr_keywords: [感冒灵颗粒, 感冒灵, 感冒, 颗粒]
+  - name: "布洛芬胶囊"
+    aliases: []
+    ocr_keywords: [布洛芬胶囊, 布洛芬]
+  - name: "酒精"
+    aliases: []
+    ocr_keywords: [乙醇, 酒精]

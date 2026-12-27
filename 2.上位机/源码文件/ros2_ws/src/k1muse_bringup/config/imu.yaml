@@ -1,0 +1,7 @@
+# Host test values only; K1 device, bias and variances require hardware calibration.
+ybimu_node:
+  ros__parameters:
+    port: /dev/myimu
+    frame_id: imu_link
+    angular_velocity_variance: [0.0004, 0.0004, 0.0004]
+    gyro_bias: [0.0, 0.0, 0.0]

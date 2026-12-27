@@ -1,0 +1,16 @@
+# Trial match distance from survey regression. Check on hardware.
+confirm_observations: 2
+distance_adjust_step_m: 0.03
+distance_range_m: null
+edge_adjust_max_m: 0.03
+enabled: true
+max_frame_gap_sec: 0.5
+max_rescans: 0
+roi:
+- 0.0
+- 0.0
+- 1.0
+- 1.0
+sweep_speed_mps: 0.04
+match_distance_m: 0.02
+max_frame_gap_distance_m: 0.02

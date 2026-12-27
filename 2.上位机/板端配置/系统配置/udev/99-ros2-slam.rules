@@ -1,0 +1,5 @@
+# Project sensor serial-port aliases.
+# Keep each udev rule on one physical line. Splitting after a comma makes
+# MODE/SYMLINK match unrelated devices and can create bad links.
+KERNEL=="ttyUSB*", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", GROUP:="dialout", MODE:="0660", SYMLINK+="myimu"
+KERNEL=="ttyS5", GROUP:="dialout", MODE:="0660", SYMLINK+="mylidar"

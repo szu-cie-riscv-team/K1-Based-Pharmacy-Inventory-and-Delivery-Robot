@@ -1,0 +1,461 @@
+{
+  "note": "Synthetic algebra/format fixture, NOT physical calibration or deployment config. Expected poses use independent homogeneous matrix composition.",
+  "document": {
+    "schema_version": 2,
+    "revision": 1,
+    "map_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "layout": {
+      "anchor": {
+        "shelf_id": "A",
+        "layer": 1,
+        "point_name": "货架 A",
+        "point_pose": {
+          "x_m": 1,
+          "y_m": 1,
+          "yaw_rad": 1.5707963267948966
+        },
+        "camera_distance_m": 0.3
+      },
+      "shelves": [
+        {
+          "id": "A",
+          "name": "货架 A",
+          "width_m": 0.5,
+          "depth_m": 0.2,
+          "pose": {
+            "x_m": 0,
+            "y_m": 0,
+            "yaw_rad": 0
+          },
+          "levels": [
+            {
+              "layer": 1,
+              "height_m": 0.3,
+              "drug": "酒精",
+              "qr": {
+                "left": {
+                  "x_m": 0.015,
+                  "z_m": 0.3
+                },
+                "right": {
+                  "x_m": 0.485,
+                  "z_m": 0.3
+                }
+              },
+              "fetch": {
+                "class_id": "red_box",
+                "grasp": "front",
+                "roi": [
+                  0.05,
+                  0.1,
+                  0.95,
+                  0.9
+                ],
+                "search_min_m": 0,
+                "search_max_m": 0.45
+              }
+            },
+            {
+              "layer": 12,
+              "height_m": 0.6,
+              "drug": "感冒灵颗粒",
+              "qr": {
+                "left": {
+                  "x_m": 0.015,
+                  "z_m": 0.6
+                },
+                "right": {
+                  "x_m": 0.485,
+                  "z_m": 0.6
+                }
+              },
+              "fetch": {
+                "class_id": "red_box",
+                "grasp": "front",
+                "roi": [
+                  0.05,
+                  0.1,
+                  0.95,
+                  0.9
+                ],
+                "search_min_m": 0,
+                "search_max_m": 0.45
+              }
+            }
+          ]
+        },
+        {
+          "id": "Rack-2",
+          "name": "第二架",
+          "width_m": 0.5,
+          "depth_m": 0.2,
+          "pose": {
+            "x_m": 1.2,
+            "y_m": 0,
+            "yaw_rad": 1.5707963267948966
+          },
+          "levels": [
+            {
+              "layer": 3,
+              "height_m": 0.3,
+              "drug": "酒精",
+              "qr": {
+                "left": {
+                  "x_m": 0.025,
+                  "z_m": 0.3
+                },
+                "right": {
+                  "x_m": 0.485,
+                  "z_m": 0.3
+                }
+              },
+              "fetch": {
+                "class_id": "red_box",
+                "grasp": "front",
+                "roi": [
+                  0.05,
+                  0.1,
+                  0.95,
+                  0.9
+                ],
+                "search_min_m": 0,
+                "search_max_m": 0.45
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "camera_xy_in_base_m": [
+      0.14,
+      -0.025
+    ],
+    "lift_zero_height_m": 0.222,
+    "front": {
+      "calibrated": true,
+      "observation_drop_m": 0.05
+    },
+    "top": {
+      "calibrated": false,
+      "observation_drop_m": 0.08
+    },
+    "canonical_drugs": [
+      "酒精",
+      "感冒灵颗粒"
+    ],
+    "observation_distance_m": 0.3
+  },
+  "cases": [
+    {
+      "name": "heading_90_nonzero_camera",
+      "anchor_point": {
+        "x_m": 1,
+        "y_m": 1,
+        "yaw_rad": 1.5707963267948966
+      },
+      "anchor_layout": {
+        "x_m": 0,
+        "y_m": 0,
+        "yaw_rad": 0.0
+      },
+      "other_layout": {
+        "x_m": 1.2,
+        "y_m": 0,
+        "yaw_rad": 1.5707963267948966
+      },
+      "camera_xy": [
+        0.14,
+        -0.025
+      ],
+      "expected_transform": {
+        "x_m": 1.01,
+        "y_m": 1.4400000000000002,
+        "yaw_rad": 0.0
+      },
+      "expected_goals": [
+        {
+          "x_m": 0.9999999999999999,
+          "y_m": 1.0,
+          "yaw_rad": 1.5707963267948966
+        },
+        {
+          "x_m": 0.9999999999999999,
+          "y_m": 1.0,
+          "yaw_rad": 1.5707963267948966
+        },
+        {
+          "x_m": 2.65,
+          "y_m": 1.4400000000000002,
+          "yaw_rad": 3.141592653589793
+        }
+      ],
+      "observation_distance_m": 0.3
+    },
+    {
+      "name": "heading_zero_is_shelf_minus_90",
+      "anchor_point": {
+        "x_m": 2,
+        "y_m": -1,
+        "yaw_rad": 0.0
+      },
+      "anchor_layout": {
+        "x_m": 0,
+        "y_m": 0,
+        "yaw_rad": 0.0
+      },
+      "other_layout": {
+        "x_m": 1.2,
+        "y_m": 0,
+        "yaw_rad": 1.5707963267948966
+      },
+      "camera_xy": [
+        0,
+        0
+      ],
+      "expected_transform": {
+        "x_m": 2.3,
+        "y_m": -0.985,
+        "yaw_rad": -1.5707963267948966
+      },
+      "expected_goals": [
+        {
+          "x_m": 1.9999999999999998,
+          "y_m": -1.0,
+          "yaw_rad": 0.0
+        },
+        {
+          "x_m": 1.9999999999999998,
+          "y_m": -1.0,
+          "yaw_rad": 0.0
+        },
+        {
+          "x_m": 2.3249999999999997,
+          "y_m": -2.485,
+          "yaw_rad": 1.5707963267948966
+        }
+      ],
+      "observation_distance_m": 0.3
+    },
+    {
+      "name": "rotated_anchor_layout",
+      "anchor_point": {
+        "x_m": -0.8,
+        "y_m": 2,
+        "yaw_rad": 0.35
+      },
+      "anchor_layout": {
+        "x_m": 1.4,
+        "y_m": -0.6,
+        "yaw_rad": -0.7
+      },
+      "other_layout": {
+        "x_m": -0.4,
+        "y_m": 1.1,
+        "yaw_rad": 1.2
+      },
+      "camera_xy": [
+        0.17,
+        0.04
+      ],
+      "expected_transform": {
+        "x_m": -1.2932040914683693,
+        "y_m": 3.429880871115496,
+        "yaw_rad": -0.5207963267948966
+      },
+      "expected_goals": [
+        {
+          "x_m": -0.8,
+          "y_m": 2.0,
+          "yaw_rad": 0.35
+        },
+        {
+          "x_m": -0.8,
+          "y_m": 2.0,
+          "yaw_rad": 0.35
+        },
+        {
+          "x_m": -0.747028868547674,
+          "y_m": 4.25821172136526,
+          "yaw_rad": 2.25
+        }
+      ],
+      "observation_distance_m": 0.3
+    },
+    {
+      "name": "different_docking_distance",
+      "anchor_point": {
+        "x_m": 1,
+        "y_m": 1,
+        "yaw_rad": 1.5707963267948966
+      },
+      "anchor_layout": {
+        "x_m": 0,
+        "y_m": 0,
+        "yaw_rad": 0.0
+      },
+      "other_layout": {
+        "x_m": 1.2,
+        "y_m": 0,
+        "yaw_rad": 1.5707963267948966
+      },
+      "camera_xy": [
+        0.14,
+        -0.025
+      ],
+      "expected_transform": {
+        "x_m": 1.01,
+        "y_m": 1.4400000000000002,
+        "yaw_rad": 0.0
+      },
+      "expected_goals": [
+        {
+          "x_m": 0.9999999999999999,
+          "y_m": 0.9,
+          "yaw_rad": 1.5707963267948966
+        },
+        {
+          "x_m": 0.9999999999999999,
+          "y_m": 0.9,
+          "yaw_rad": 1.5707963267948966
+        },
+        {
+          "x_m": 2.75,
+          "y_m": 1.4400000000000002,
+          "yaw_rad": 3.141592653589793
+        }
+      ],
+      "observation_distance_m": 0.4
+    }
+  ],
+  "invalid_cases": [
+    {
+      "name": "reversed_qr",
+      "pointer": "/layout/shelves/0/levels/0/qr/right/x_m",
+      "value": 0.005
+    },
+    {
+      "name": "duplicate_shelf",
+      "pointer": "/layout/shelves/1/id",
+      "value": "A"
+    },
+    {
+      "name": "duplicate_layer",
+      "pointer": "/layout/shelves/0/levels/1/layer",
+      "value": 1
+    },
+    {
+      "name": "anchor_missing_layer",
+      "pointer": "/layout/anchor/layer",
+      "value": 99
+    },
+    {
+      "name": "anchor_missing_shelf",
+      "pointer": "/layout/anchor/shelf_id",
+      "value": "missing"
+    },
+    {
+      "name": "anchor_missing_qr",
+      "pointer": "/layout/shelves/0/levels/0/qr",
+      "value": null
+    },
+    {
+      "name": "bad_height_type",
+      "pointer": "/layout/shelves/0/levels/0/height_m",
+      "value": "0.3"
+    },
+    {
+      "name": "boolean_height",
+      "pointer": "/layout/shelves/0/levels/0/height_m",
+      "value": true
+    },
+    {
+      "name": "boolean_revision",
+      "pointer": "/revision",
+      "value": true
+    },
+    {
+      "name": "unsafe_revision",
+      "pointer": "/revision",
+      "value": 9007199254740992
+    },
+    {
+      "name": "negative_width",
+      "pointer": "/layout/shelves/0/width_m",
+      "value": -1
+    },
+    {
+      "name": "legacy_schema",
+      "pointer": "/schema_version",
+      "value": 1
+    },
+    {
+      "name": "invalid_roi",
+      "pointer": "/layout/shelves/0/levels/0/fetch/roi",
+      "value": [
+        0.8,
+        0,
+        0.2,
+        1
+      ]
+    },
+    {
+      "name": "search_over_width",
+      "pointer": "/layout/shelves/0/levels/0/fetch/search_max_m",
+      "value": 0.6
+    },
+    {
+      "name": "search_reversed",
+      "pointer": "/layout/shelves/0/levels/0/fetch/search_min_m",
+      "value": 0.46
+    },
+    {
+      "name": "unknown_grasp",
+      "pointer": "/layout/shelves/0/levels/0/fetch/grasp",
+      "value": "side"
+    },
+    {
+      "name": "negative_layer",
+      "pointer": "/layout/shelves/0/levels/0/layer",
+      "value": 0
+    },
+    {
+      "name": "layer_too_large",
+      "pointer": "/layout/shelves/0/levels/0/layer",
+      "value": 2147483648
+    },
+    {
+      "name": "bad_map",
+      "pointer": "/map_id",
+      "value": "map.yaml"
+    },
+    {
+      "name": "qr_y_forbidden",
+      "pointer": "/layout/shelves/0/levels/0/qr/left",
+      "value": {
+        "x_m": 0.015,
+        "y_m": 0,
+        "z_m": 0.3
+      }
+    },
+    {
+      "name": "null_roi_item",
+      "pointer": "/layout/shelves/0/levels/0/fetch/roi",
+      "value": [
+        null,
+        0,
+        1,
+        1
+      ]
+    }
+  ],
+  "invalid_json": [
+    "{\"schema_version\":1,\"schema_version\":1}",
+    "{\"x\":{\"a\":1,\"\\u0061\":2}}",
+    "{\"x\":NaN}",
+    "{\"x\":Infinity}",
+    "{\"x\":1e999}",
+    "{\"x\":\"\\ud800\"}"
+  ]
+}

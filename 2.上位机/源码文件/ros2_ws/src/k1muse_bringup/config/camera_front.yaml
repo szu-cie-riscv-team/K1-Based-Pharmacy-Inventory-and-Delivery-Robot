@@ -1,0 +1,23 @@
+# 取送 RGB + aligned depth; existing driver/optical TF, no rendering.
+/k1muse/front_camera:
+  ros__parameters:
+    camera_name: front_camera
+    enable_color: true
+    rgb_camera.color_profile: 640x360x30
+    rgb_camera.color_format: RGB8
+    color_qos: SENSOR_DATA
+    color_info_qos: SENSOR_DATA
+    enable_depth: true
+    enable_infra1: false
+    enable_infra2: false
+    enable_gyro: false
+    enable_accel: false
+    pointcloud.enable: false
+    align_depth.enable: false  # TaskManager enables alignment for visual sessions.
+    enable_rgbd: false
+    publish_tf: true
+    diagnostics_period: 0.0
+    depth_module.depth_profile: 640x360x15
+    depth_module.depth_format: Z16
+    depth_qos: SENSOR_DATA
+    depth_info_qos: SENSOR_DATA

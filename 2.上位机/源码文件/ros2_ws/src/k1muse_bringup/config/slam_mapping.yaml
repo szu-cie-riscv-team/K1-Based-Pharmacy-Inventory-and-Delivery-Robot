@@ -1,0 +1,17 @@
+slam_toolbox:
+  ros__parameters:
+    # C01-C03 frame and topic contract.
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_link
+    scan_topic: /scan
+    mode: mapping
+    # The first accepted base_link pose defines this new map, independent of odom history.
+    start_new_map_at_robot_origin: true
+    # Startup solver budget; requires the workspace Ceres plugin patch.
+    ceres_num_threads: 2
+
+    # Map output and LD06 measurement limits, in metres.
+    resolution: 0.1
+    min_laser_range: 0.02
+    max_laser_range: 12.0
