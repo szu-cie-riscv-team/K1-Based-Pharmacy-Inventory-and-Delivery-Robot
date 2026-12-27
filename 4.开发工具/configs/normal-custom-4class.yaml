@@ -1,0 +1,35 @@
+# Normal 方案示例：标准 Ultralytics YOLOv8n（63 Conv，SiLU/C2f）
+# 类别、路径与样本数量仅为示例，请按实际任务修改。
+project:
+  name: k1_normal_custom
+  seed: 42
+
+workflow:
+  scheme: normal
+
+classes:
+  mode: custom_only
+  custom_names: [box_a, box_b, box_c, box_d]
+
+model:
+  input_hw: [320, 320]
+  pretrained: models/pretrained/yolov8n.pt
+
+data:
+  source_dir: data/raw
+  split_by: capture_group
+  split:
+    mode: provided
+    expected_counts: {train: 200, val: 50, test: 0}
+  calibration_source: directory
+  calibration_dir: data/calibration/images
+
+train:
+  epochs: 200
+  patience: 50
+  batch: auto
+  device: auto
+
+quantize:
+  calibration:
+    max_samples: 500
