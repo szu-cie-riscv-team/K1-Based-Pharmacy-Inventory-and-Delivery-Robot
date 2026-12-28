@@ -65,7 +65,7 @@ void TaskManagerNode::advance_operator_recovery()
           auto result=std::make_shared<Fetch::Result>();result->message="Operator recovery";
           result->requested_quantity=old->requested_quantity;result->planned_quantity=old->planned_quantity;
           result->fetched_quantity=old->fetched_quantity;
-          result->delivered_quantity=old->delivery_run?old->delivery_run->delivered:0;
+          result->delivered_quantity=old->delivered_quantity;
           for(const auto & line:old->fetch_lines) {result->items.push_back(line.result);}
           old->fetch->abort(result);
         }

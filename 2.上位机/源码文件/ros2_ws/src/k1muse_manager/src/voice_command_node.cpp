@@ -609,10 +609,10 @@ private:
   {
     int64_t total=0;
     for(const auto & item:items) {
-      if(item.quantity<1 || item.quantity>3) {set_error("unsupported_quantity");return;}
+      if(item.quantity<1 || item.quantity>255) {set_error("unsupported_quantity");return;}
       total+=item.quantity;
     }
-    if(items.empty() || total>3) {set_error("unsupported_quantity");return;}
+    if(items.empty() || total>255) {set_error("unsupported_quantity");return;}
     if (!fetch_ || !fetch_->action_server_is_ready()) {
       set_error("business_unavailable");
       RCLCPP_WARN(get_logger(), "FetchDrug business Action is unavailable");
@@ -1178,7 +1178,7 @@ int extract_fetch_quantity(std::string & text)
     if((text[i]>='0' && text[i]<='9') || text[i]=='-') {
       if(text[end]=='-') {++end;}
       while(end<text.size() && text[end]>='0' && text[end]<='9') {
-        value=std::min(100,value*10+text[end]-'0');++end;number=true;
+        value=std::min(256,value*10+text[end]-'0');++end;number=true;
       }
       if(text[i]=='-') {value=0;}
     } else {
@@ -1196,7 +1196,7 @@ int extract_fetch_quantity(std::string & text)
       if(text.compare(unit,std::string_view(word).size(),word)==0) {unit_size=std::string_view(word).size();break;}
     }
     if(unit_size) {
-      if(seen || value<1 || value>3) {return 0;}
+      if(seen || value<1 || value>255) {return 0;}
       // Reject composite Chinese numbers, decimals and ranges instead of reading only their last digit.
       if(i>0 && text[i-1]!=' ' && (text[i-1]=='.' || text[i-1]=='~' ||
         static_cast<unsigned char>(text[i-1])>=128)) {

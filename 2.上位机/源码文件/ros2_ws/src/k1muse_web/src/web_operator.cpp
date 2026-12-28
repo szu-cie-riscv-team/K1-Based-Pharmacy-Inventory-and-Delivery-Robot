@@ -1103,7 +1103,7 @@ class WebOperator : public rclcpp::Node {
       } else {
         throw std::runtime_error("fetch_drug expects items or drug_name with optional quantity");
       }
-      if (!items.is_array() || items.empty() || items.size() > 3) throw std::runtime_error("items_invalid");
+      if (!items.is_array() || items.empty()) throw std::runtime_error("items_invalid");
       FetchDrug::Goal goal;
       int total = 0;
       for (const auto & line : items) {
@@ -1113,11 +1113,11 @@ class WebOperator : public rclcpp::Node {
         item.drug_name = line.at("drug_name").get<std::string>();
         if (item.drug_name.empty()) throw std::runtime_error("missing drug_name");
         const auto & quantity = line.at("quantity");
-        if (!quantity.is_number_integer() || quantity.get<double>() < 1 || quantity.get<double>() > 3)
+        if (!quantity.is_number_integer() || quantity.get<double>() < 1 || quantity.get<double>() > 255)
           throw std::runtime_error("quantity_invalid");
         item.quantity = quantity.get<uint8_t>();
         total += item.quantity;
-        if (total > 3) throw std::runtime_error("quantity_total_exceeds_3");
+        if (total > 255) throw std::runtime_error("quantity_total_exceeds_255");
         goal.items.push_back(std::move(item));
       }
       begin(req, "fetch_drug", 0);

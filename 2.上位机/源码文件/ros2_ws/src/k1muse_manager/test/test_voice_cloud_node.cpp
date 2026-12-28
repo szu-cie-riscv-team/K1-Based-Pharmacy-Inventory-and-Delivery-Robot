@@ -352,13 +352,13 @@ TEST_F(CloudNodeTest, SemanticRejectionDoesNotFallbackOrMarkApiUnavailable)
 {
   enable();
   for (const auto * content : {
-      R"({"fetch":[["酒精",4]]})",
+      R"({"fetch":[["酒精",255],["酒精",1]]})",
       R"({"fetch":[["青霉素",1]]})",
       R"({"unknown":0})",
       R"({"survey":""})"})
   {
     {std::lock_guard<std::mutex> lock(cloud->mutex); cloud->content = content;}
-    say(std::string(content).find(",4]]")!=std::string::npos?"帮我拿4盒酒精":"帮我拿酒精");
+    say("帮我拿酒精");
     ASSERT_TRUE(until([&] {return !state()["http_busy"].get<bool>();}));
     EXPECT_EQ(state()["api_status"], "available"); EXPECT_EQ(state()["mode"], "cloud");
     EXPECT_TRUE(drugs.empty());
@@ -434,11 +434,12 @@ TEST_F(CloudNodeTest, LocalUsesTheSameSingleGoalAndRejectsTheEntireInvalidList)
 
   submit("帮我拿两盒酒精和两盒布洛芬胶囊",
     R"({"fetch":[["酒精",2],["布洛芬胶囊",2]]})");
-  EXPECT_EQ(state()["last_error"]["code"], "unsupported_quantity");
+  ASSERT_EQ(requests.size(), 2u);
+  EXPECT_EQ(requests.back().items.at(1).quantity, 2u);
   submit("帮我拿一盒酒精和一盒青霉素", R"({"fetch":[["酒精",1],["青霉素",1]]})");
   EXPECT_EQ(state()["last_error"]["code"], "unsupported_drug");
   EXPECT_EQ(state()["mode"], "local");
-  EXPECT_EQ(requests.size(), 1u);
+  EXPECT_EQ(requests.size(), 2u);
 }
 
 TEST_F(CloudNodeTest, SavingModeDuringInferenceKeepsCurrentRequestAndAppliesOnRestart)

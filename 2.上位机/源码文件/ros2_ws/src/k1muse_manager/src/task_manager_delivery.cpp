@@ -24,6 +24,7 @@ const char * TaskManagerNode::delivery_status(const Active & t) const
   }
   if(!t.error.empty()) {return "failed";}
   if(t.cancel) {return "canceled";}
+  if(t.delivered_quantity && !t.onboard() && (t.phase==Phase::Return || t.phase==Phase::Finish)) {return "complete";}
   return !t.fetched_quantity && (t.phase==Phase::Return || t.phase==Phase::Finish) ? "skipped" : "pending";
 }
 
@@ -133,6 +134,16 @@ void TaskManagerNode::advance_delivery()
             t->delivery_run.reset();
             enter(Phase::RestockSelect,"restock_platform_unloaded");advance_restock();break;
           }
+          if(t->is_fetch && d.delivered==3) {
+            const auto & line=t->fetch_lines[t->fetch_index].result;
+            const auto next=t->fetch_index+(line.fetched_quantity==line.planned_quantity);
+            if(next<t->fetch_lines.size()) {
+              t->delivery_run.reset();
+              t->search_ready=false;t->transport_prepared=false;t->arm_prepared=false;
+              select_fetch_target(*t,next);
+              enter(Phase::Prepare,"fetch_next_trip");advance_fetch();break;
+            }
+          }
           enter(Phase::Return,"return");advance_delivery();break;
         }
         if(distance>.5) {dx*=.5/distance;dy*=.5/distance;}
@@ -154,7 +165,7 @@ void TaskManagerNode::complete_delivery_item()
   cargo_drugs_[source].clear();
   if(source==1) {right_holding_=Holding::Empty;}
   if(source==2) {left_holding_=Holding::Empty;}
-  holding_=Holding::Empty;++d.delivered;
+  holding_=Holding::Empty;++d.delivered;++t->delivered_quantity;
   if(t->restock) {++t->restock->returned;}
   event("delivery_item_complete",std::string("source=")+DeliveryRun::names[source]+" delivered="+std::to_string(d.delivered));
 }

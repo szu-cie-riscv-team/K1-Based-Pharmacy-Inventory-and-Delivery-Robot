@@ -97,8 +97,8 @@ void TaskManagerNode::advance_grasp()
     } else {settle(t->framing_started ? Phase::Align : Phase::Detect);}
   } else {
     if(holding_!=Holding::Confirmed || motion_inhibited_) {fail("carry posture/holding not confirmed");return;}
-    if(t->fetched_quantity+1>=t->planned_quantity) {complete_fetch_item();return;}
-    append_tray_step(t->plan.exit,t->fetched_quantity==0);
+    if(t->fetch_slot()==0) {complete_fetch_item();return;}
+    append_tray_step(t->plan.exit,t->fetch_slot()==2);
     advance_fetch();
   }
 }

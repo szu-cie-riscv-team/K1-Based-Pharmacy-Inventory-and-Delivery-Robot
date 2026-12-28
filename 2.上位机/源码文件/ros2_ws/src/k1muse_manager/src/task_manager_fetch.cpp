@@ -81,11 +81,11 @@ std::string TaskManagerNode::fetch_admission_error(const WarehouseTarget * targe
 std::shared_ptr<TaskManagerNode::Active> TaskManagerNode::prepare_fetch(
   const std::string & id,const Fetch::Goal & goal,const WarehouseTarget * & target)
 {
-  if(goal.items.empty() || goal.items.size()>3) {throw std::runtime_error("quantity_invalid");}
+  if(goal.items.empty()) {throw std::runtime_error("quantity_invalid");}
   auto t=std::make_shared<Active>();t->is_fetch=true;t->kind=TaskKind::Fetch;
   t->requested_quantity=0;
   for(const auto & request:goal.items) {
-    if(request.quantity<1 || request.quantity>3 || t->requested_quantity+request.quantity>3) {
+    if(request.quantity<1 || t->requested_quantity+request.quantity>(config_.delivery.enabled?255:3)) {
       throw std::runtime_error("quantity_invalid");
     }
     t->requested_quantity+=request.quantity;
@@ -175,7 +175,7 @@ void TaskManagerNode::complete_fetch_item()
   // Settle a physically completed item before honoring cancellation/pause.
   if(t->cancel || !t->error.empty()) {advance_fetch();return;}
   const auto & line=t->fetch_lines[t->fetch_index].result;
-  if(line.fetched_quantity>=line.planned_quantity) {begin_fetch_return();return;}
+  if(t->onboard()==3 || line.fetched_quantity>=line.planned_quantity) {begin_fetch_return();return;}
   t->candidate={};t->last_candidate={};t->last_point=nullptr;t->locked_id.clear();t->tracking_lost=false;
   t->rejected_fetch_tracks.clear();
   t->candidates.clear();t->targets.reset();t->target_stamp=0;t->waiting_point=false;
@@ -241,6 +241,7 @@ void TaskManagerNode::advance_fetch()
       if(config_.withdraw>0) {start_local(-config_.withdraw*t->inward_x,-config_.withdraw*t->inward_y,Phase::NextTarget);}
       else {enter(Phase::NextTarget,"next_target");advance_fetch();}break;
     case Phase::NextTarget: {
+      if(t->onboard()==3) {enter(Phase::Return,"return");advance_fetch();break;}
       auto & finished=t->fetch_lines[t->fetch_index].result;
       if(finished.fetched_quantity<finished.planned_quantity && finished.reason.empty()) {finished.reason="shelf_end";}
       const auto next=t->fetch_index+1;
@@ -269,8 +270,8 @@ void TaskManagerNode::advance_fetch()
       start_local(dx,dy,Phase::TargetEntry,turn);break;
     }
     case Phase::Return:
-      if(t->fetched_quantity && !prepare_business_arm(true)) {break;}
-      if(config_.delivery.enabled && t->fetched_quantity) {begin_delivery();}
+      if(t->onboard() && !prepare_business_arm(true)) {break;}
+      if(config_.delivery.enabled && t->onboard()) {begin_delivery();}
       else {begin_navigation(t->return_pose,Phase::Finish);}break;
     case Phase::Finish: finish_fetch();break;
     default: break;
@@ -298,7 +299,7 @@ void TaskManagerNode::finish_fetch()
   const std::string held=holding_==Holding::Confirmed?"confirmed":holding_==Holding::Empty?"empty":"unknown";
   auto result=std::make_shared<Fetch::Result>();
   result->requested_quantity=t->requested_quantity;result->planned_quantity=t->planned_quantity;result->fetched_quantity=t->fetched_quantity;
-  result->delivered_quantity=t->delivery_run?t->delivery_run->delivered:0;
+  result->delivered_quantity=t->delivered_quantity;
   for(const auto & line:t->fetch_lines) {result->items.push_back(line.result);}
   result->message=(success?"Returned: requested="+std::to_string(t->requested_quantity)+" planned="+std::to_string(t->planned_quantity)+" fetched="+std::to_string(t->fetched_quantity)+"; end="+(t->fetched_quantity>=t->planned_quantity?"planned_quantity_reached":"shelf_end"):
     !t->error.empty()?t->error:"Task canceled")+std::string("; holding=")+held+(motion_inhibited_?"; arm posture inhibits base motion":"");

@@ -293,6 +293,18 @@ protected:
     EXPECT_TRUE(batch->fetch_lines[0].result.reason.empty());
     EXPECT_EQ(batch->fetch_index,0u);EXPECT_EQ(batch->target.layer,1);
     goal.items[2].quantity=2;
+    const bool delivery=impl->config_.delivery.enabled;
+    impl->config_.delivery.enabled=false;
+    EXPECT_EQ(impl->admit_fetch(id,goal),rclcpp_action::GoalResponse::REJECT);
+    impl->config_.delivery.enabled=delivery;
+    batch->planned_quantity=5;
+    for(size_t slot:{2u,1u,0u,2u,0u}) {
+      EXPECT_EQ(batch->fetch_slot(),slot);
+      ++batch->fetched_quantity;
+      if(slot==0) {batch->delivered_quantity=batch->fetched_quantity;}
+    }
+    EXPECT_EQ(batch->onboard(),0);
+    goal.items[2].quantity=255;
     EXPECT_EQ(impl->admit_fetch(id,goal),rclcpp_action::GoalResponse::REJECT);
     EXPECT_EQ(impl->last_fetch_rejection_["reason"],"quantity_invalid");
     for(const auto & row:impl->warehouse_.targets) {

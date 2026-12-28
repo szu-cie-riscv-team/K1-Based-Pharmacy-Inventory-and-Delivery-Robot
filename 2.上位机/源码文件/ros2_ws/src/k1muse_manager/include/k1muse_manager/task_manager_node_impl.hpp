@@ -294,7 +294,14 @@ private:
     std::unique_ptr<RestockRun> restock;
     Pose delivery_pose;
     bool inventory_handled{false};
-    uint8_t requested_quantity{1}, planned_quantity{1}, fetched_quantity{0};
+    uint8_t requested_quantity{1}, planned_quantity{1}, fetched_quantity{0}, delivered_quantity{0};
+    int onboard() const {return fetched_quantity-delivered_quantity;}
+    size_t fetch_slot() const
+    {
+      // Last box of a trip stays in hand. Trays are filled left, then right.
+      if(onboard()==2 || fetched_quantity+1==planned_quantity) {return 0;}
+      return onboard()==0 ? 2 : 1;
+    }
     std::vector<FetchLine> fetch_lines;
     size_t fetch_index{0};
     Json inventory_update;

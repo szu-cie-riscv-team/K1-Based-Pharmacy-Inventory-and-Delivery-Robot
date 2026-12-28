@@ -59,7 +59,7 @@
 
 | 操作 | 参数与页面行为 |
 | --- | --- |
-| `fetch_drug` | 参数为 `{items:[{drug_name, quantity}]}`；总计 1～3 盒，或兼容旧单药参数 `{drug_name, quantity}`（缺省 1）。`web_operator` 校验总数后提交一个 `FetchDrug` Action；结果展示全单及逐药请求/计划/已取/已交付数量和手/左右平台位置。成功后不因返航不足显示“已取齐”，取到后未交付不显示“已交付”。5 s 无 Goal ACK 时显示 `admission_unresolved` 并保留 running，不按拒绝重发。 |
+| `fetch_drug` | 参数为 `{items:[{drug_name, quantity}]}`；整单 1～255 盒，启用交付后每趟最多三盒，关闭交付时单次最多三盒，或兼容旧单药参数 `{drug_name, quantity}`（缺省 1）。`web_operator` 校验总数后提交一个 `FetchDrug` Action；结果展示全单及逐药请求/计划/已取/已交付数量和手/左右平台位置。成功后不因返航不足显示“已取齐”，取到后未交付不显示“已交付”。5 s 无 Goal ACK 时显示 `admission_unresolved` 并保留 running，不按拒绝重发。 |
 | `survey_warehouse` | 参数为 `{map_id}`，网页按钮提交整仓盘点；适配 `SurveyWarehouse` 时显式令 `drug_name` 为空。反馈展示当前架层、方向、第几轮和暂计；终态解析 `summary_json`，解析失败返回 `survey_summary_invalid` 并保留原 message/action_status，不把空摘要当成功，也不重发任务。 |
 | `start_restock` | 空参数；要求模式为 `NAVIGATION`、导航就绪且无忙业务。受理后显示任务 ID，`warehouse_status`/`inspect.restock` 展示批次、台面余量、目标架层、载位、已上架数量、失败原因、库存待核对项及药名来源；原“取消任务”入口转给当前补货任务。 |
 | `cancel_task` | 取消当前完整业务；普通网页导航可通过 `cancel_navigation` 接管，`cancel_navigation` 不能替代盘点、取药或补货任务的整单取消。取消/停止 ACK 只表示请求被记录，需等待真实终态。 |

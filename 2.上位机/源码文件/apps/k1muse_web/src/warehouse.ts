@@ -243,7 +243,7 @@ export class WarehousePanel {
     const selectedDrug = this.level()?.drug;
     const issue = [...this.fetchItems.keys()].find(drug => !fetchAdmission(this.manager, drug).ready);
     this.q('.warehouse-picked').textContent = selectedDrug ? '已选 · ' + selectedDrug : '从库存或货架选择药品';
-    this.q<HTMLButtonElement>('[data-action="add-fetch"]').disabled = !editCart || !selectedDrug || total >= 3;
+    this.q<HTMLButtonElement>('[data-action="add-fetch"]').disabled = !editCart || !selectedDrug || total >= 255;
     const cartKey = JSON.stringify([editCart, [...this.fetchItems]]);
     if (cartKey !== this.fetchRenderKey) {
       this.fetchRenderKey = cartKey;
@@ -251,9 +251,9 @@ export class WarehousePanel {
       '<div class="warehouse-fetch-item"><strong>' + esc(drug) + '</strong><div class="buttons">' +
       '<button aria-label="减少' + esc(drug) + '数量" data-action="fetch-minus" data-drug="' + esc(drug) + '"' + (editCart ? '' : ' disabled') + '>−</button>' +
       '<span>' + quantity + ' 盒</span><button aria-label="增加' + esc(drug) + '数量" data-action="fetch-plus" data-drug="' + esc(drug) + '"' +
-        (editCart && total < 3 ? '' : ' disabled') + '>＋</button></div></div>').join('') || '<p class="hint">清单为空</p>';
+        (editCart && total < 255 ? '' : ' disabled') + '>＋</button></div></div>').join('') || '<p class="hint">清单为空</p>';
     }
-    this.q('.warehouse-fetch-total').textContent = '整单 ' + total + ' / 3 盒';
+    this.q('.warehouse-fetch-total').textContent = '整单 ' + total + ' 盒';
     this.q<HTMLButtonElement>('[data-action="check-fetch"]').disabled = disable || operation.web_busy || pending;
     const prescriptionDisabled = disable || operation.web_busy || pending;
     this.q<HTMLButtonElement>('[data-action="prescription-record"]').disabled = prescriptionDisabled || !total;
@@ -267,7 +267,7 @@ export class WarehousePanel {
       !this.connected ? '请先连接机器人。' : !this.state?.navigation_ready ? '机器人尚未就绪。' :
       !match ? '仓库运行状态待确认，请检查取药状态。' :
       issue ? issue + '：' + (reasonLabels[fetchAdmission(this.manager, issue).reason] ?? fetchAdmission(this.manager, issue).reason) :
-      '每单最多 3 盒，可以选择多种药品。';
+      '每趟最多 3 盒，启用交付后超出部分自动分趟取送。';
     const queryFetch = this.q<HTMLButtonElement>('[data-action="fetch-query"]');
     queryFetch.hidden = !this.fetchRequest;
     queryFetch.disabled = !this.connected || this.working || this.fetchQuerying;
@@ -571,7 +571,7 @@ export class WarehousePanel {
       const drug = action === 'add-fetch' ? this.level()?.drug : itemDrug;
       if (!drug || (action !== 'add-fetch' && !this.fetchItems.has(drug))) return;
       const total = [...this.fetchItems.values()].reduce((sum, count) => sum + count, 0);
-      if (action !== 'fetch-minus' && total >= 3) return;
+      if (action !== 'fetch-minus' && total >= 255) return;
       const quantity = (this.fetchItems.get(drug) ?? 0) + (action === 'fetch-minus' ? -1 : 1);
       if (quantity > 0) this.fetchItems.set(drug, quantity);
       else this.fetchItems.delete(drug);

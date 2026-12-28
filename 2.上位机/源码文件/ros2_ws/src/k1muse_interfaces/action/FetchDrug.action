@@ -1,4 +1,4 @@
-# One task, one selected layer per medicine, at most three boxes in total.
+# One task, one selected layer per medicine, up to three boxes per trip; quantities are cumulative.
 k1muse_interfaces/FetchItem[] items
 ---
 # Terminal outcome is the Action status, not request admission.

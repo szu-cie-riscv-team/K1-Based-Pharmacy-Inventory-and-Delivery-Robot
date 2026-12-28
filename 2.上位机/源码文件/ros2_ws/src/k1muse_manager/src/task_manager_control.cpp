@@ -25,7 +25,7 @@ Json TaskManagerNode::inspect() const
   if(active_) {
     if(active_->is_fetch) {r["fetch_items"]=fetch_items_state(*active_);r["current_drug"]=active_->drug;}
     r["delivery_status"]=delivery_status(*active_);
-    r["delivered_quantity"]=active_->delivery_run?active_->delivery_run->delivered:0;
+    r["delivered_quantity"]=active_->delivered_quantity;
     if(active_->delivery_run) {
       const auto & d=*active_->delivery_run;
       r["delivery"]["targets"]=d.targets;r["delivery"]["alignment_elapsed_sec"]=d.elapsed;
@@ -62,7 +62,7 @@ Json TaskManagerNode::inspect() const
   if(active_ && !active_->prescription_order.empty()) {
     r["prescription"]={{"order_no",active_->prescription_order},{"task_id",active_->id},
       {"status","claiming"},{"phase",phase_name(active_->phase)},
-      {"delivered_quantity",active_->delivery_run?active_->delivery_run->delivered:0}};
+      {"delivered_quantity",active_->delivered_quantity}};
   } else if(!active_ && last_result_.contains("prescription")) {
     r["prescription"]=last_result_.at("prescription");
   }
@@ -170,7 +170,7 @@ void TaskManagerNode::task_control(const Control::Request & req, Control::Respon
     for (const auto & step : p.exit) {r["exit"].push_back({{"id",step.id},{"target",step.target},{"kind",int(step.kind)}});}
     {
       const auto quantity=a.value("quantity",1);
-      if(quantity<1 || quantity>3) {throw std::runtime_error("quantity_invalid");}
+      if(quantity<1 || quantity>(config_.delivery.enabled?255:3)) {throw std::runtime_error("quantity_invalid");}
       const int planned=quantity;
       r["requested_quantity"]=quantity;r["planned_quantity"]=planned;
       r["placement"]=Json::array();

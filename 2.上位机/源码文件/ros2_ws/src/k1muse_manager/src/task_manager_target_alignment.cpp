@@ -183,7 +183,7 @@ void TaskManagerNode::align_or_plan()
       start_local(alignment.dx,alignment.dy,Phase::Align,turn,LocalPurpose::Approach,
         carry_front?kCarryFrontPositionToleranceM:0);return;
     }
-    const size_t slot=t->fetched_quantity+1==t->planned_quantity?0:t->fetched_quantity==0?2:1;
+    const size_t slot=t->fetch_slot();
     plan_pick(tcp,slot,carry_front);
     enter(Phase::Grasp,carry_front?"front_pick":"top_pick");advance_fetch();return;
   }
@@ -211,7 +211,7 @@ void TaskManagerNode::align_or_plan()
   } else if(std::abs(turn)>config_.yaw_tolerance) {
     start_local(0,0,Phase::Align,turn,LocalPurpose::Approach);return;
   }
-  const size_t slot=t->fetched_quantity+1==t->planned_quantity?0:t->fetched_quantity==0?2:1;
+  const size_t slot=t->fetch_slot();
   plan_pick(tcp,slot,true);
   enter(Phase::Grasp,"grasp");advance_fetch();
 }

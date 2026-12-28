@@ -24,12 +24,12 @@ Fetch::Goal prescription_goal(const Json & items)
   unsigned total=0;
   for (const auto & row:items) {
     const auto & value=row.at("quantity");
-    if (!value.is_number_integer() || value<1 || value>3) {throw std::runtime_error("quantity_invalid");}
+    if (!value.is_number_integer() || value<1 || value>255) {throw std::runtime_error("quantity_invalid");}
     k1muse_interfaces::msg::FetchItem item;
     item.drug_name=row.at("drug_name").get<std::string>();
     item.quantity=value.get<unsigned>();
     total+=item.quantity;
-    if (total>3) {throw std::runtime_error("quantity_invalid");}
+    if (total>255) {throw std::runtime_error("quantity_invalid");}
     goal.items.push_back(std::move(item));
   }
   return goal;
@@ -58,7 +58,7 @@ void TaskManagerNode::load_prescriptions(const std::string & config_dir)
         }
         for (const auto & item:goal.items) {
           const auto & count=delivered.at(item.drug_name);
-          if (!count.is_number_integer() || count<0 || count>3) {
+          if (!count.is_number_integer() || count<0 || count>255) {
             throw std::runtime_error("invalid_prescription_result");
           }
         }

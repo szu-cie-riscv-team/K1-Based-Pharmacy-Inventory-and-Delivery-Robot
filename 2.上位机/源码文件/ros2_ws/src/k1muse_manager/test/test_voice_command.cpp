@@ -52,11 +52,11 @@ TEST(VoiceCommandParser, ExtractsQuantityFromCompleteRuleCommands)
 {
   for(const auto & entry:std::initializer_list<std::pair<std::string,int>>{
     {"帮我拿酒精",1},{"帮我拿1盒酒精",1},{"帮我拿两盒酒精",2},
-    {"帮我拿3个酒精",3},{"帮我拿酒精三盒",3}}) {
+    {"帮我拿3个酒精",3},{"帮我拿酒精三盒",3},{"拿4个酒精",4},{"帮我拿五盒酒精",5}}) {
     const auto cmd=k1muse_manager::parse_voice_command(entry.first,"小赛","去","取消导航",drugs);
     EXPECT_EQ(cmd.type,VoiceCommandType::Fetch);EXPECT_EQ(cmd.quantity,entry.second);
   }
-  for(const auto text:{"拿0盒酒精","拿4个酒精","拿257个酒精","拿十三盒酒精", "拿一百三盒酒精",
+  for(const auto text:{"拿0盒酒精","拿257个酒精","拿十三盒酒精", "拿一百三盒酒精",
       "拿-1盒酒精","拿1.2盒酒精","拿几盒酒精","拿1盒和2盒酒精"}) {
     const auto cmd = k1muse_manager::parse_voice_command(
       "帮我" + std::string(text), "小赛", "去", "取消导航", drugs);
@@ -86,7 +86,7 @@ TEST(VoiceCommandParser, RejectsUnknownNegativeMultipleAndIncompleteRequests)
   for (const auto & text : {
       "帮我拿", "帮我拿一盒", "帮我拿青霉素", "阿莫西林", "我想知道阿莫西林",
       "不要帮我拿酒精", "帮我拿不要酒精", "莫拿阿莫西林。", "帮我拿部洛芬胶囊。",
-      "帮我拿四盒阿莫西林", "帮我拿257盒阿莫西林", "帮我拿一些酒精",
+      "帮我拿257盒阿莫西林", "帮我拿一些酒精",
       "帮我拿阿莫西林和酒精", "帮我拿阿莫西林、酒精", "帮我拿酒精然后去厨房",
       "帮我拿酒精吗", "帮我拿酒精，不要拿了", "小赛帮我拿酒精"})
   {

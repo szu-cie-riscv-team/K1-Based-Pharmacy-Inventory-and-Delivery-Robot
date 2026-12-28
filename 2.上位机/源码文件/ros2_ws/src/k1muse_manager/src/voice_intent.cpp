@@ -186,7 +186,7 @@ VoiceIntent parse_voice_intent(const std::string & text, bool cloud)
     return {"survey",drug,0};
   }
   require(j.contains("fetch") && j.at("fetch").is_array() &&
-    !j.at("fetch").empty() && j.at("fetch").size()<=3,"invalid_intent_format");
+    !j.at("fetch").empty() && j.at("fetch").size()<=255,"invalid_intent_format");
   VoiceIntent intent{"fetch","",0};
   for(const auto & pair:j.at("fetch")) {
     require(pair.is_array() && pair.size()==2 && pair[0].is_string(),"invalid_intent_format");

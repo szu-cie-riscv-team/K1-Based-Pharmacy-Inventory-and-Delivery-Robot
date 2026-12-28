@@ -229,7 +229,7 @@ void TaskManagerNode::hardware_done()
   if(!(t->phase==Phase::Recover && t->arm_goal.command==ArmGoal::GRIP)) {++t->step_index;}
   if(t->one_step || breakpoints_.count("after:"+t->step_id)) {t->one_step=false;t->pause_requested=true;}
   if(t->hardware_result && t->phase==Phase::Exit && t->target.fetch->grasp=="front" &&
-    t->step_index>=steps().size() && t->fetched_quantity+1>=t->planned_quantity &&
+    t->step_index>=steps().size() && t->fetch_slot()==0 &&
     holding_==Holding::Confirmed && !motion_inhibited_) {
     complete_fetch_item();return;
   }

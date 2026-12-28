@@ -115,7 +115,7 @@ void TaskManagerNode::event(const std::string & name, const std::string & detail
     auto feedback = std::make_shared<Fetch::Feedback>(); feedback->stage = std::string(phase_name(t->phase))+"/"+name;
     feedback->drug_name=t->drug;feedback->shelf_id=t->target.shelf_id;feedback->layer=t->target.layer;
     feedback->planned_quantity=t->planned_quantity;feedback->fetched_quantity=t->fetched_quantity;
-    feedback->delivered_quantity=t->delivery_run?t->delivery_run->delivered:0;
+    feedback->delivered_quantity=t->delivered_quantity;
     t->fetch->publish_feedback(feedback);
   }
 }
