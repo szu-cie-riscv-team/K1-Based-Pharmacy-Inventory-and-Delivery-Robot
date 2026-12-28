@@ -91,6 +91,6 @@ readlink -f /dev/mymcu /dev/mylidar
 1. **备份**：保留板端现有 `/boot/spacemit/6.6.63/k1-x_MUSE-Pi-Pro.dtb` 与 `/boot/env_k1-x.txt`，确认当前内核版本与板卡型号为 MUSE Pi Pro / 6.6.63。
 2. **修改源文件**：编辑 `k1-x_MUSE-Pi-Pro.dts` 中的节点状态与 `pinctrl-0`；引脚冲突评估参考 `pcie2_*_grp`、`uart4_3_grp`、`uart5_3_grp` 的寄存器偏移。
 3. **编译与替换**：使用 `dtc -I dts -O dts -o /dev/null k1-x_MUSE-Pi-Pro.dts` 做语法检查、`dtc -I dts -O dtb -o k1-x_MUSE-Pi-Pro.dtb k1-x_MUSE-Pi-Pro.dts` 生成二进制；将新 DTB 复制到 `/boot/spacemit/6.6.63/` 后重启，确认 `/dev/ttyS4`、`/dev/ttyS5` 出现且无 PCIe/USB3 异常。
-4. **回退**：重新放回备份 DTB 并重启；若串口无法打开，先核对设备树与实际引脚（参见 `../接线与引脚.md`），不要同时改动 `env_k1-x.txt` 的内核/目录字段。
+4. **回退**：重新放回备份 DTB 并重启；若串口无法打开，先核对设备树与实际引脚（参见 `../接线与引脚.md`）；改动设备树时保持 `env_k1-x.txt` 的内核/目录字段不变。
 
 > 说明：设备树与启动环境为板级维护资料，不随 ROS 代码包自动安装；替换前需确认板卡/内核/引脚版本一致。

@@ -2,7 +2,7 @@
 
 `robo_k1/2.上位机/源码文件/ros2_ws/src` 只含 7 个 `k1muse_*` 包。`k1muse_web`、`k1muse_bringup` 等运行还需要下列第三方包；这些包在板端 apt 源没有可用版本（或版本与项目不一致），因此随工具附带固定源码。
 
-**不要把这些目录复制进 `ros2_ws/src`**：`k1` 会通过 `build-k1.ini` 的 `extra_source` 把它们单独同步到 `workspace/src_extra`，并以 `--base-paths src src_extra` 一起构建；主 `src` 的 rsync 带 `--delete-delay`，混入会被删除。
+这些目录由 `k1` 通过 `build-k1.ini` 的 `extra_source` 单独同步到 `workspace/src_extra`，并以 `--base-paths src src_extra` 一起构建；把它们复制进 `ros2_ws/src` 会被主 `src` 的 rsync `--delete-delay` 删除。
 
 | 目录 | ROS 包名 | 版本 | 许可证 | 上游与 K1 适配 |
 | --- | --- | --- | --- | --- |
@@ -19,4 +19,4 @@
 - 系统依赖：`libwebsocketpp-dev`、`libasio-dev`、`rapidjson-dev`、`nlohmann-json3-dev`、`libssl-dev`、`zlib1g-dev`、`ros-humble-cv-bridge`、`ros-humble-image-transport`、`ros-humble-rosbag2-cpp` 等由 `board/01_install_board_deps.sh` 安装。
 - 不修改 apt 安装的 `ros-humble-realsense2-camera`/`ros-humble-librealsense2`/`ros-humble-robot-localization`（脚本有意避开，避免与源码构建的 2.58.2/3.5.4 抢占）。
 - `foxglove_bridge` 的包名来自其 `package.xml`（`<name>foxglove_bridge</name>`），目录名保留上游 `foxglove_bridge_vendor` 便于追溯；`colcon` 以包名建索引。
-- 已应用补丁的源码不要重复 patch；如替换上游必须重新核对本目录的 `K1_VENDOR.md`/`UPSTREAM.md` 与对应补丁。
+- 已应用补丁的源码无需重复 patch；替换上游版本时重新核对本目录的 `K1_VENDOR.md`/`UPSTREAM.md` 与对应补丁。

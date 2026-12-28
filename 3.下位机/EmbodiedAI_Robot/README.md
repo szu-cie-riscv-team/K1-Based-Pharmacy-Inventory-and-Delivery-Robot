@@ -12,7 +12,7 @@
 - **`HOME_REQUIRED`**：看门狗、低功耗、选项字节复位或原因不明时，若六路舵机反馈正常，固件保持当前位置并报告 `diag_code=11`（`HOME_REQUIRED`）；底盘移动、升降运动及普通机械臂命令被拦截。确认空载和净空后，通过 Web 下位机恢复、K1 启动准备或 PC `home` 执行一次 HOME。若 LIFT 寻零被 STOP 或互锁中断，须单独检查并执行 `lift home`。
 - **共享空间互锁**：首次 ARM HOME 到位前 LIFT 不启动寻零；ARM 不在 HOME/Carry 停稳、忙或故障时，底盘与升降被锁定；LIFT 运动中 ARM/底盘锁定。反馈恢复后不重放旧动作。
 - **Carry**：组合动作正常结束保持 Carry 姿态；若上位机另发 HOME 则按命令回零。`DISABLE_TORQUE` 后持物状态未知，重连或重启不能从夹爪角度还原夹持结果。
-- **调试工具**：PC 的 Ctrl+C、`cancel`、超时与退出都不会自动发送 STOP；结果未确认前禁止继续运动。
+- **调试工具**：PC 的 Ctrl+C、`cancel`、超时与退出都不会自动发送 STOP；结果确认后再继续运动。
 
 完整复位判据、互锁与持物语义见 [通信协议](../../0.开发文档/下位机/spec/protocol.md)、[Carry 联调说明](../../0.开发文档/下位机/spec/arm_carry.md) 与 [下位机系统设计](../../0.开发文档/下位机/design/system.md)。
 
@@ -53,12 +53,12 @@ python Tools/arm_debug/arm_debug.py --port COM7   # COM7 按实际蓝牙传出�
 
 - 当前活动表：`Application/Module/mdl_arm_carry_config.h`，由 `python -B Tools/arm_debug/export_demo_profile.py --carry` 生成；`--check` 只读校验活动表与配置一致。当前正抓/正放请求窗口为 X 425～435 mm、Y ±15 mm、Z 35～45 mm，默认参考 TCP `[0.430, 0, 0.040]` m。
 - 冻结旧表：`Application/Module/mdl_arm_demo_config.h`，保留旧 `[0.358, 0, 0.092]` m 参考点，仅作历史兼容与旧帧对照。
-- JSON 变更和新源码不会自动更新板上动作；修改动作表或源码后须重新用 MDK-ARM 构建并烧录。PC 试验配置不得未经确认直接导出为固件表。
+- JSON 变更和新源码不会自动更新板上动作；修改动作表或源码后须重新用 MDK-ARM 构建并烧录。PC 试验配置经确认后再导出为固件表。
 
 ## 4. 构建与烧录
 
 - 开发环境：Windows + MDK-ARM（Arm Compiler 6）与 STM32CubeMX；工程文件 `MDK-ARM/EmbodiedAI_Robot.uvprojx`。
-- 外设配置以 `EmbodiedAI_Robot.ioc` 为准；不要直接修改 CubeMX 生成且位于管理区内的 `Core/`、`Drivers/`、`Middlewares/` 内容。
+- 外设配置以 `EmbodiedAI_Robot.ioc` 为准；`Core/`、`Drivers/`、`Middlewares/` 中的 CubeMX 管理区由生成工具维护。
 - CubeMX 重新生成代码后若 FreeRTOS 端口回到 `RVDS/ARM_CM4F`（AC5 语法），在固件根目录按 `Tools/powershell_command.txt` 执行 `Tools/fix_freertos_ac6_port.ps1` 恢复 AC6 端口，再重新编译。
 - 构建产物（`.hex`/`.axf`/`.map`、`MDK-ARM/EmbodiedAI_Robot/`、`MDK-ARM/out/` 等）由 `.gitignore` 排除，不入库。烧录与在线调试经 SWD（PA13/PA14）或 CMSIS-DAP/J-Link；烧录后可能触发自动回零，见第 1 节。
 - 蓝牙模块 HC-05 必须 5 V 供电，串口 115200 8N1；Windows 配对后的传出 COM 口因机器而异，用 `arm_debug.py ports` 查看。

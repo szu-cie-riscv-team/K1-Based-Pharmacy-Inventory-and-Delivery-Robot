@@ -27,7 +27,7 @@ python -B arm_debug.py preview front-release 0.430 0.012 0.042
 python -B arm_debug.py preview point common.carry
 ```
 
-以上命令无需连接设备。实机端运行 `python -B arm_debug.py`，选蓝牙传出端口，收到 ARM STATUS 后进入 `arm>`。连接不自动回零、移臂或升降。启动和 `status` 显示的短版本号来自已加载的配置文件，不能识别板上固件版本。
+以上命令无需连接设备。实机端运行 `python -B arm_debug.py`，选蓝牙传出端口，收到 ARM STATUS 后进入 `arm>`。连接不自动回零、移臂或升降。启动和 `status` 显示的短版本号来自已加载的配置文件，仅反映配置版本，板上固件版本需另行确认。
 
 ## 调试时常用的命令
 
@@ -43,9 +43,9 @@ python -B arm_debug.py preview point common.carry
 
 **实机前提**　先确认载物、起始姿态和整条路径净空，确保底盘、升降静止、其他控制端停发、独立急停可用。PC 模式没有固件组合请求的整链 IK 预检和整链独占。后面的运动段仍可能被拒绝。PC 采样可能漏掉瞬态，预览也不做碰撞检测。
 
-**中断**　执行时控制台同步等待。Ctrl+C 打断 PC 等待，返回提示符后才可输入下一条命令。Ctrl+C、超时、`cancel`、退出都不会自动发 STOP，在途动作可能仍在继续。`stop` 只作用于机械臂，`lift stop` 只作用于升降。结果未确认时禁止继续运动，`cargo` 和 `reload` 都不能清除未决指令。不自动重发、回零或松爪。
+**中断**　执行时控制台同步等待。Ctrl+C 打断 PC 等待，返回提示符后才可输入下一条命令。Ctrl+C、超时、`cancel`、退出都不会自动发 STOP，在途动作可能仍在继续。`stop` 只作用于机械臂，`lift stop` 只作用于升降。结果确认后再继续运动；`cargo` 和 `reload` 不会清除未决指令，工具也不会自动重发、回零或松爪。
 
-**过温**　首次收到舵机过温位（0x1）即预警，`status` 保留原始故障位。PC 按 ARM STATUS 的 MCU 时间戳跨步骤计时，连续达到固件头文件定义的 `SO101_ARM_OVER_TEMP_CONFIRM_MS`（当前 5000 ms）才触发过温互锁。收到过温位清零的反馈后重新计时。板端已确认故障、其他故障位和反馈过期仍立即触发原有互锁。PC 只能看到收到的采样，无法还原两帧之间的温度变化。中断后不会自动续跑或发送 STOP。
+**过温**　首次收到舵机过温位（0x1）即预警，`status` 保留原始故障位。PC 按 ARM STATUS 的 MCU 时间戳跨步骤计时，连续达到固件头文件定义的 `SO101_ARM_OVER_TEMP_CONFIRM_MS`（当前 5000 ms）才触发过温互锁。收到过温位清零的反馈后重新计时。板端已确认故障、其他故障位和反馈过期仍立即触发原有互锁。PC 按收到的采样计时，两帧之间的温度变化不在记录范围内。中断后不会自动续跑或发送 STOP。
 
 ## 步间调参
 
@@ -61,7 +61,7 @@ python -B arm_debug.py preview point common.carry
 - `profiles.json` 版本 3 保存本轮 PC 参数和现场标定。`reload` 只读这一个文件。启动时应看到“PC 公共 Carry 已启用”。用 `preview ready` 核对 `common.carry`，该预览不选择路线。直接输入 `ready` 或 `carry` 会立即移动到同一姿态，均不操作夹爪。
 - `carry.carry_xz` 默认 [0.165, 0.060] m，Y 和 Roll 为 0，Pitch 为 π/2。`carry.bridge` 默认 [0.290, 0, 0.090, 0.80, 0.55]，单位为 m 和 rad。侧转沿用左右平台的 J1 转角，平台取物后保持夹爪向下回正。
 - `settings` 管超时和反馈容差，`profiles` 保存顶抓顶放参考点，`actions` 保存共用的爪角、等待、平台独立抓放点及顶抓顶放动作。顶抓顶放的目标应与 `top.pick_down`、`release.down` 对应。修改共用标定会影响 PC 规划及旧固件的离线对照。
-- PC 的 14 条组合路线和 2 条空载路线由 `arm_debugger/carry.py` 拼接。旧固件专用的目标、动作和序列隔离在 `firmware` 内。不要通过修改该区调整 PC 正抓正放。正抓仍要求旧标定启用。PC 试验配置禁止导出到固件。
+- PC 的 14 条组合路线和 2 条空载路线由 `arm_debugger/carry.py` 拼接。旧固件专用的目标、动作和序列隔离在 `firmware` 内。调整 PC 正抓正放使用 `carry` 区，`firmware` 区仅对应旧固件。正抓要求旧标定启用，PC 试验配置不直接导出为固件表。
 - 首次验证使用 `preview` 和逐次 `step`。PC 预览不做碰撞检测或整链逆解预检。空载确认底座、手指及平台净空后再带物，特别留意左侧 J1 限位。平台互锁贯穿整条 PC 序列及暂停期间。
 
 ## 载物记录
@@ -72,9 +72,9 @@ python -B arm_debug.py preview point common.carry
 - `cargo empty empty loaded` 表示手空、左空、右侧有物。
 - `cargo held empty empty` 表示手中有物且两侧空。声明只更新 PC 记录，固件仍会检查真实夹持状态。
 
-人工记录不能证明或清除真实夹持。`close` 和 `gripper` 只控角度。PC 等待匹配的 GRIP 成功结果和新鲜反馈，固件整链还要核对终态 DEMO。抓空立即中止，不继续搬运。松爪后涉及的平台记为 `?`，落稳情况须现场确认。
+人工记录只作备注，不改变持物状态。`close` 和 `gripper` 只控角度。PC 等待匹配的 GRIP 成功结果和新鲜反馈，固件整链还要核对终态 DEMO。抓空立即中止，不继续搬运。松爪后涉及的平台记为 `?`，落稳情况须现场确认。
 
-本次会话已通过反馈确认持物时，禁止重新抓取、平台取出、空载试走、复位、关扭矩、任意爪角和单点张爪。可选择从手中放置的路线。手动释放前务必托稳物品，再明确输入 `open`。切换控制端或重启后 PC 无法从角度还原夹持结果，须重新核实。
+本次会话已通过反馈确认持物时，只能选择从手中放置的路线；重新抓取、平台取出、空载试走、复位、关扭矩、任意爪角和单点张爪均被阻止。手动释放前先托稳物品，再输入 `open`。切换控制端或重启后需重新确认夹持状态。
 
 动作异常后核实设备和物品位置，先处理故障与未决请求。中断的路线不会自动恢复，重新选择前检查起始姿态和路径。手动记录不能清除真实持物保护、故障或未决请求。
 
@@ -100,13 +100,13 @@ python -B arm_debug.py preview point common.carry
 
 ### 正抓与正放
 
-> 版本提示：PC 公共 Carry 试验配置默认 `carry.front_pick`/`carry.front_place` 为 `[0.430, 0, 0.040]` m；当前固件活动动作表请求窗口为 X 425～435 mm、Y ±15 mm、Z 35～45 mm，默认参考点同为 `[0.430, 0, 0.040]` m。冻结旧表 `mdl_arm_demo_config.h` 与 `firmware.profiles` 仍保留 `[0.358, 0, 0.092]` m，仅用于旧表对照。PC 试验配置不得未经确认直接导出到固件。
+> 版本提示：PC 公共 Carry 试验配置默认 `carry.front_pick`/`carry.front_place` 为 `[0.430, 0, 0.040]` m；当前固件活动动作表请求窗口为 X 425～435 mm、Y ±15 mm、Z 35～45 mm，默认参考点同为 `[0.430, 0, 0.040]` m。冻结旧表 `mdl_arm_demo_config.h` 与 `firmware.profiles` 仍保留 `[0.358, 0, 0.092]` m，仅用于旧表对照。PC 试验配置经确认后再导出到固件。
 
 - `carry.front_pick` 和 `carry.front_place` 是独立 TCP，默认均为 [0.430, 0, 0.040] m，Roll=π/2、Pitch=0。PC 仅接受 X 425～435、Y −15～15、Z 35～45 mm。输入最终 TCP，勿重复补偿药盒表面偏移。每次只处理一个 50 mm 药盒，允许翻面，间距现场调整。
 - `preview front-pick 0.430 0.012 0.042` 只平移本次相对点。固定点与平台点不变，省略 XYZ 恢复默认值。用 `preview point front_pick.approach` 查看单点，去掉 preview 会立即运动。
 - `carry.distance_set` 默认为 `clearance`，正抓抓进 60 mm，其余进退 70 mm。`standard` 四项均为 60 mm。距离在 `carry.distances_m` 内按米配置。正抓在 GRIP 成功后先按 `carry.pick_lift_m` 提离 5 mm，再后撤、翻腕、收臂。撤离前核实药盒确实离开承物面。
 - 正放送入后以 0.2 倍速慢降最后 5 mm，使用 `front_place.open` 张开至 1.1 rad，等待 0.3 s 再退出。单独正抓或正放各 10 步，带平台各 19 步。抓空、互锁失败或超时均不自动重试。
-- `fw` 仍会立即请求板端旧链，不能用于公共 Carry 验证。旧正抓正放目标由 `firmware.profiles` 提供，不能沿用 PC 的新 TCP。`serial_frames.py` 仅用于旧固件帧对照。`export_demo_profile.py --check` 只读对照旧表，已知可能提示过期，禁止覆盖。
+- `fw` 请求板端旧链，适用于旧固件验证。旧正抓正放目标由 `firmware.profiles` 提供，不使用 PC 的新 TCP。`serial_frames.py` 用于旧固件帧对照。`export_demo_profile.py --check` 只读对照旧表，可能提示过期，不覆盖活动表。
 
 ## 固件整链异常排查
 
@@ -120,6 +120,6 @@ PC 调试台编号从 1 开始，固件 DEMO 步号从 0 开始。
 
 ## 离线检查
 
-开发检查使用 `python -B -m unittest discover -s tests` 和 `python -B export_demo_profile.py --check`。后者仅核对仓库里的固件动作表，无法核实实机烧录版本。
+开发检查使用 `python -B -m unittest discover -s tests` 和 `python -B export_demo_profile.py --check`。后者核对仓库里的固件动作表，实机烧录版本另行核对。
 
-在 `Tools/arm_debug` 目录运行 `python -B ../check_protocol_sync.py` 可同时核对 MCU、PC 调试台与 `robo_k1` 上位机的组合命令接口；`--mcu-only` 只检查 MCU/PC，`--require-front` 要求上位机具备正抓/正放接口，`--host` 可指定其他上位机源码目录。离线测试使用模拟目标验证偏移、指令和帧内容，无法确认现场净空或抓取效果。
+在 `Tools/arm_debug` 目录运行 `python -B ../check_protocol_sync.py` 可同时核对 MCU、PC 调试台与 `robo_k1` 上位机的组合命令接口；`--mcu-only` 只检查 MCU/PC，`--require-front` 要求上位机具备正抓/正放接口，`--host` 可指定其他上位机源码目录。离线测试使用模拟目标验证偏移、指令和帧内容；现场净空与抓取效果在实机上确认。

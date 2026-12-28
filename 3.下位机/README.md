@@ -25,7 +25,7 @@
 
 ## 3. 构建与烧录
 
-开发环境为 Windows 加 MDK-ARM（Arm Compiler 6）与 STM32CubeMX。外设配置以 `EmbodiedAI_Robot/EmbodiedAI_Robot.ioc` 为准，不建议直接修改生成的 `Core/`、`Drivers/`、`Middlewares/` 中 CubeMX 管理区。CubeMX 重新生成代码后若 FreeRTOS 端口被恢复为 AC5 语法，按 `EmbodiedAI_Robot/Tools/powershell_command.txt` 运行 `Tools/fix_freertos_ac6_port.ps1` 修复后重新编译。
+开发环境为 Windows 加 MDK-ARM（Arm Compiler 6）与 STM32CubeMX。外设配置以 `EmbodiedAI_Robot/EmbodiedAI_Robot.ioc` 为准，`Core/`、`Drivers/`、`Middlewares/` 中的 CubeMX 管理区由生成工具维护。CubeMX 重新生成代码后若 FreeRTOS 端口被恢复为 AC5 语法，按 `EmbodiedAI_Robot/Tools/powershell_command.txt` 运行 `Tools/fix_freertos_ac6_port.ps1` 修复后重新编译。
 
 - 工程文件：`EmbodiedAI_Robot/MDK-ARM/EmbodiedAI_Robot.uvprojx`。
 - 构建产物（`.hex`/`.axf`/`.map`）不入库；烧录前确认机械臂、升降路径净空且急停可用。
@@ -46,12 +46,12 @@ python -B ../check_protocol_sync.py --mcu-only # 只核对 MCU 与 PC 工具
 ```
 
 - `profiles.json` 是动作点位唯一配置源；`--check` 只读校验活动表 `mdl_arm_carry_config.h`，`--carry` 才重写该表。修改 `profiles.json`、源码或动作表后须重新构建并烧录，PC 的 `reload` 不更新板上动作表。
-- 机械臂与升降的实机调试必须逐个确认载物、姿态、净空与急停；PC 的取消、超时、退出不会自动发送 STOP，结果未确认时禁止继续运动。
+- 机械臂与升降的实机调试逐个确认载物、姿态、净空与急停；PC 的取消、超时与退出不会自动发送 STOP，结果确认后再继续运动。
 
 ## 5. 接线、硬件与安全边界
 
 - 引脚、电机驱动、编码器、升降传感器与供电采样见 [接线与引脚.md](接线与引脚.md)；板级原理图、PCB 与实物照片位于 `../1.机械结构/硬件/`（下位机核心板、电机驱动板、电源分配板）。
-- 电源状态（3S 电池电压）仅用于遥测与 OLED 显示，当前不自动禁止执行器动作；底盘速度失效由 500 ms 看门狗停车，ARM/LIFT 控制失效由 10 s 超时与互锁处理。
+- 3S 电池电压用于遥测与 OLED 显示，不参与执行器使能；底盘速度失效由 500 ms 看门狗停车，ARM/LIFT 控制失效由 10 s 超时与互锁处理。
 - 补齐内容：K1 左十九/右十六/左二十 ↔ 核心板 U11、核心板 U5–U9 ↔ 驱动板 H1–H5、驱动板 6-pin 电机口 U3/U6/U8/U10 与升降 CN1（脚序镜像）、驱动板 U4/DC1/SW1/H7/H6、电源分配板 U1/U2/U10–U13/U8/U9、HC-05 接 H1、舵机接 U10 与 Bus Servo Adapter (A)、OLED 接 H2，详见 [接线与引脚.md](接线与引脚.md) 第 4 节；新制线束的统一建议色标见该文档 4.9 节（历史线束颜色仅升降传感器有实测记录）。
 - 仍无书面记录、需现场核对并补记的项目：除升降三传感器外的线束颜色；12 V/USB-C 5 V 支路分别接往哪些负载及实测电压/电流/线径；舵机链物理插接顺序；升降传感器公共 VCC 取 3.3 V 还是 5 V；原理图无保险丝/限流器件（驱动板输入仅有 D2 SMBJ16CA TVS）。
 

@@ -9,7 +9,7 @@
 - 五主动关节（J1 肩部水平、J2 肩部俯仰、J3 肘部、J4 腕部俯仰、J5 腕部滚转）与 1 个夹爪，STS 舵机 ID 1–6；零点 2048，角度换算 `position_per_rad = 651.8986206`；夹爪位置范围 1939–3279（`-0.167～1.888 rad`）。
 - 关节角度限位与硬余量：J1 `[-1.787, 2.000]`、J2 `[-1.766, 1.674]`、J3 `[-1.644, 1.483]`、J4 `[-1.647, 1.635]`、J5 `[-2.637, 2.628]` rad；规划时保留硬余量 0.02 rad、优选余量 0.08 rad（`mdl_so101_arm_config.h`）。
 - 机械臂基座 `arm_base` 与底盘坐标同向，安装偏移 `x=0.030406 m, y=0`，升降零位处 `z=0.222 m`（`reference/robot_geometry_config.json`）；TCP 目标以 `arm_base` 为坐标，单位 m，+X 前、+Y 左、+Z 上。
-- 粗略工作空间护栏：X/Y ∈ [-0.55, 0.55]、Z ∈ [-0.55, 0.60]、半径 ≤0.55 m；通过护栏不代表 IK 可达，实际可达性由 IK 与关节限位决定。更详细的历史采样工作空间/推荐夹取窗口保存于 `reference/so101_workspace_config.json`，仅作参考，不构成验收区域。
+- 粗略工作空间护栏：X/Y ∈ [-0.55, 0.55]、Z ∈ [-0.55, 0.60]、半径 ≤0.55 m；实际可达性由 IK 与关节限位决定。历史采样工作空间与推荐夹取窗口保存于 `reference/so101_workspace_config.json`，供参考。
 
 ## 2. 运动学与 IK（`so101_algorithm.c`）
 
@@ -21,7 +21,7 @@
 
 - 轨迹状态机 `motion.state`：IDLE / RUNNING / SETTLING / COMPLETED / FAILED；模式 `mode`：joint PTP、linear（笛卡尔直线）、J1。统一按五次多项式时间比例 `s(τ)=10τ³-15τ⁴+6τ⁵` 生成关节命令流，逐周期下发位置目标。
 - **参数**：关节速度/加速度 1.8 rad/s、5.76 rad/s²；笛卡尔线速度/加速度 0.06 m/s、0.216 m/s²；`speed_scale` 1.0～0.1（速度按 scale、加速度按 scale² 缩放）；最短轨迹 0.25 s、最长 30 s（超限拒绝）。当前 `SO101_ARM_MOTION_FINAL_ERROR_ONLY=1`：结束后只按新鲜反馈的各关节最终误差 ≤0.05 rad 判到位，不要求额外速度阈值或稳定时间；仍保留反馈超时与总时长限制。
-- **显式笛卡尔路径**：`so101_arm_set_linear_pose` 先在当前位置与目标之间按 `PREFLIGHT_STEP_M=0.002 m` 与角度 `0.010 rad`、样本数 32–1024 逐步 IK 预检（沿同一构型分支，不允许中途换构型），并估算关节一阶/二阶导数决定运动时长（含 `LINEAR_JOINT_MARGIN=1.20`）；任一样本不可达或采样过粗无法细分则整段拒绝，不产生部分运动。J1 轨迹同理预检并固定其余关节目标。
+- **显式笛卡尔路径**：`so101_arm_set_linear_pose` 先在当前位置与目标之间按 `PREFLIGHT_STEP_M=0.002 m` 与角度 `0.010 rad`、样本数 32–1024 逐步 IK 预检（全程沿同一构型分支），并估算关节一阶/二阶导数决定运动时长（含 `LINEAR_JOINT_MARGIN=1.20`）；任一样本不可达或采样过粗无法细分时整段拒绝，不执行部分运动。J1 轨迹同理预检并固定其余关节目标。
 - **兼容 `MOVE_POSE`**：仅当上次位姿目标已到达、水平位移 20–100 mm、且竖直分量 ≤水平位移 0.5 倍时选择短水平笛卡尔路径，否则走同步关节插值；新动作链应使用显式 `MOVE_LINEAR`/`MOVE_JOINTS`。
 - **执行超时**：`so101_arm_motion_timeout_ms()` 按计划时长加 1000 ms 余量；任务层控制来源超时预算随慢轨迹延长，普通命令仍为 10 s。
 - **轨迹级故障**：路径跟踪误差/最终误差、反馈过期、IK 失败等映射到 `ARM_REJECT_PATH_TRACKING/GOAL_TOLERANCE/FEEDBACK_STALE/MOTION_LIMIT` 等结果原因。
@@ -41,7 +41,7 @@
 2. **接触检测**（开始 150 ms 消隐后）：同时满足电流增量 ≥80 或负载增量 ≥120、夹爪位置相对运动参考停滞（≤0.01 rad 持续 200 ms）、速度幅值 ≤20 才确认接触。
 3. **保持**：接触确认时锁定当前反馈角度为目标，不继续向内加压、不回退；扭矩上限每 50 ms 增加 50 直至 1000，并确认位置稳定 300 ms 后报 `COMPLETED`（`holding=CONFIRMED`）。
 4. **失败**：到达闭合边界仍无接触（`GRIP_EMPTY`，0.02 rad 容差内，实测空夹约 -0.0506 rad）、5 s 超时（`GRIP_TIMEOUT`）、反馈超时（`GRIP_FEEDBACK`）→ `FAILED`；夹取失败不使机械臂进入硬件故障，也不自动张爪或重试。
-5. 保持阶段不以电流/负载持续作为成功条件（位置锁定后电流/负载可能下降）；物品滑出无法由夹爪反馈识别。
+5. 保持阶段以位置锁定为准，不以电流/负载持续作为成功条件（位置锁定后电流/负载可能下降）；物品滑出不会反映到夹爪反馈中。
 
 持物 `holding` 与姿态 `posture` 的取值和边界见 [系统说明](../system.md#5-持物与姿态语义)；`GRIPPER` 仅位置控制，不确认夹持，在主机空夹状态下不改变 `EMPTY`，其余情况转 UNKNOWN。
 
@@ -50,10 +50,10 @@
 - **活动与冻结表**：`mdl_arm_carry_config.h`（`export_demo_profile.py --carry` 生成）为当前活动动作表，路线以 `common.carry` 起止；`mdl_arm_demo_config.h` 为冻结旧表。活动表包含 15 条命令 0x0B～0x19（含 `CARRY`）并给出正抓/正放窗口 `s_front_pick_min/max = [0.425,-0.015,0.035]～[0.435,0.015,0.045]`。
 - **动作原语**：`MOVE_POSE`/`MOVE_LINEAR`/`MOVE_J1` 目标可相对请求 TCP 平移（`relative_to_target=1`）；`GRIPPER` 目标角；`GRIP` 触发自主夹取；`0xFF` 步为固定等待（如释放后 300 ms）；`common.carry` 为准备/持物运输姿态。
 - **受理条件**（`task_arm_demo_start`）：机械臂非故障/非失能、无活动目标、`status=OK`、控制来源可受理；HOLD 类要求 `holding=EMPTY`，仅放置/Carry 类按路线 `requires_holding` 要求 `CONFIRMED`；`CARRY` 另有专门检查；正抓/正放命令请求 TCP 必须在窗口内；升降须已回零、空闲、无故障、`expected_lift_z` 在行程内且与 `current_z` 误差 ≤0.002 m；底盘必须 IDLE、无堵转且状态龄 ≤100 ms；五关节与夹爪反馈新鲜；起点须在 Carry 或 HOME 停稳位姿。
-- **整链预检**：在静态模型副本上逐段规划整条路线（禁止硬件回调），任一段不可达则零动作 `REJECTED`（`IK_UNREACHABLE`/`MOTION_LIMIT`/`PARAM`/`PRECONDITION`）。
+- **整链预检**：在静态模型副本上逐段规划整条路线（不经过硬件回调），任一段不可达则零动作 `REJECTED`（`IK_UNREACHABLE`/`MOTION_LIMIT`/`PARAM`/`PRECONDITION`）。
 - **执行**：受理后置平台锁定，返回 `ACCEPTED`；每个 10 ms 周期推进当前步骤（等待轨迹到位、`GRIP` 事件、`GRIPPER` 角度到位、等待步时间），持续检查 `expected_lift_z` 与底盘/升降新鲜状态；步骤完成/失败通过 DEMO 事件位与进度上报；最终一步需回到 Carry 才完成并返回 `COMPLETED`。
 - **失败/中断**：平台条件失效、超时、GRIP 失败、反馈丢失 → `FAILED`（带 `reject_reason`）；任一来源 `STOP` 或 `DISABLE_TORQUE` → `ABORTED`；`HOME` 在组合动作中返回 BUSY；同来源同命令同 SEQ 重发只重发当前 DEMO 快照，不重新执行。
-- **步数与窗口**：当前活动表各命令步数见 [通信协议](../../spec/protocol.md#当前活动动作表与步数)；历史 2026-10-29/30 验证记录对应冻结旧表步数，不应据此校验活动表。
+- **步数与窗口**：当前活动表各命令步数见 [通信协议](../../spec/protocol.md#当前活动动作表与步数)；历史 2026-10-29/30 验证记录对应冻结旧表步数；活动表校验以当前步数为准。
 
 ## 7. 复位、HOME 与使能
 
@@ -73,5 +73,5 @@
 | `Application/Device/dev_sts_servo.c/.h`、`dev_sts_servo_config.h` | STS 协议队列、舵机读写与反馈解码 |
 
 - 已离线验证：`Tools/arm_debug` 105 项测试覆盖命令编码/解析、路线、GRIP 与互锁、DEMO 终态与模拟 MCU 行为；`export_demo_profile.py --check` 与 `check_protocol_sync.py` 通过。
-- 历史实机/调试记录：正抓/正放、顶抓/顶放、平台取物的部分动作与点位标定记录见 [外部放置三组](../../spec/external_place_demo.md#验证状态) 与 [Carry 联调说明](../../spec/arm_carry.md)；验证条件和结论按原文范围成立，不代表所有载荷/点位/异常分支通过。
+- 历史实机/调试记录：正抓/正放、顶抓/顶放、平台取物的部分动作与点位标定记录见 [外部放置三组](../../spec/external_place_demo.md#验证状态) 与 [Carry 联调说明](../../spec/arm_carry.md)；各结论对应原文的验证条件与范围。
 - 未在本次交付验证：重新编译/烧录、IK/轨迹在整机极限姿态的精度与保护触发、GRIP 对不同药盒的接触阈值、长时运行温升。夹爪与保护参数需按当前实物复核后再用于正式比赛。

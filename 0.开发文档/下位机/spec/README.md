@@ -27,6 +27,6 @@
 ## 使用与维护约定
 
 - 协议常量以 `Application/Module/mdl_control_protocol.h` 为准；控制行为以 `Application/Task/` 与 `Application/Module/` 源码为准。`protocol.md` 中带日期的章节保留当时扩展与验证背景；活动动作表（`mdl_arm_carry_config.h`）的步数和窗口以文末“当前活动动作表与步数”为准。
-- 动作点位唯一配置源为 `3.下位机/EmbodiedAI_Robot/Tools/arm_debug/profiles.json`；`export_demo_profile.py --check` 校验活动表，`--carry` 重新生成；不要在文档或上位机中复制独立动作表。
-- 修改协议、动作表或点位后同步更新相应文档，并运行 `Tools/arm_debug` 离线测试与 `Tools/check_protocol_sync.py`；不把 PC 试验配置未经确认直接导出到固件，也不要把历史验证结论外推到未测条件。
+- 动作点位唯一配置源为 `3.下位机/EmbodiedAI_Robot/Tools/arm_debug/profiles.json`；`export_demo_profile.py --check` 校验活动表，`--carry` 重新生成；文档与上位机不另存动作表副本。
+- 修改协议、动作表或点位后同步更新相应文档，并运行 `Tools/arm_debug` 离线测试与 `Tools/check_protocol_sync.py`；PC 试验配置经确认后再导出到固件；历史验证结论按各自测试条件引用。
 - 文档不引入个人路径、凭据或私密现场数据；命令/标定示例中的坐标、动作点位与 COM 口号为工程示例，使用前按当前实物复核。

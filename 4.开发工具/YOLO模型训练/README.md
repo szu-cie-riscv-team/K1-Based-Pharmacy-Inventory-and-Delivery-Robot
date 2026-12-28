@@ -150,7 +150,7 @@ bash scripts/package.sh --config config.yaml --run-id RUN_ID
 
 K1 端要求：
 
-- 使用配套的 SpacemiT ONNX Runtime 与 `SpaceMITExecutionProvider`；主机 CPU smoke 不能替代 K1 验收。
+- 使用配套的 SpacemiT ONNX Runtime 与 `SpaceMITExecutionProvider`；主机 CPU smoke 用于检查流程，K1 验收在板端完成。
 - 网络输入为 RGB、letterbox 填充 114、`/255`、NCHW；外部执行 DFL 解码（`reg_max=16`）、类别内 NMS 与逆 letterbox。
 - 当前上位机 `k1muse_perception` 解码器按 80 类实现；部署 N≠80 类模型时需同步适配引擎 shape 校验、标签与后处理循环。独立 `run_k1.py` 已支持 N 类。
 - EP 初始化成功不等于所有算子均在 EP 执行，需结合子图 dump 与 profile 核查主要卷积分配。
@@ -158,9 +158,9 @@ K1 端要求：
 ## 7. 验证状态与边界
 
 - 已在 x86_64 Linux/WSL2 完成训练 → 九输出导出 → 官方 XSlim 2.1.2 量化 → 评估 → 打包的主机端到端验证，`custom_only` 与 `replace_coco` 两种类别模式均通过；结构化结果见 [validation-summary.json](docs/validation-summary.json)，完整记录见 [验证记录](docs/validation.md)。
-- 验证使用合成数据与小规模样本，仅证明流程、结构和接口合同；不代表真实业务精度或 K1 实机性能。
+- 验证使用合成数据与小规模样本，覆盖流程、结构和接口合同；真实业务精度与 K1 实机性能需用业务数据和板端测试评估。
 - `fast` 架构依据公开的 320×320 量化参考模型部署图近似重建，原始训练源码与浮点权重未公开；80 类导出图的 Conv 数量、权重形状与参数总量已与参考图完成静态核对，详见 [参考模型对照](docs/research/reference-yolov8-alignment.md)。
-- 尚未完成：真实业务数据集精度验收、K1 板端 EP 分图与延迟/内存实测、CUDA 路线实测、上位机 ROS 解码器的 N 类适配。
+- 后续工作：真实业务数据集精度验收、K1 板端 EP 分图与延迟/内存实测、CUDA 路线实测、上位机 ROS 解码器的 N 类适配。
 
 ## 8. 文档索引
 

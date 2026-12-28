@@ -173,13 +173,13 @@ K1_CROSS_HOME=~/k1-cross ~/k1-cross/bin/k1 config
 
 ## 6. 边界与已知限制
 
-- **仓库范围**：仅 `robo_k1` 的 7 个 `k1muse_*` 包；板端配置/运行基于该仓库的脱敏副本。Nav2、slam_toolbox 使用板端 apt 包（非完整工程仓库中的定制补丁源码），因此导航行为不保证与历史实车定制版本逐项一致。
+- **仓库范围**：仅 `robo_k1` 的 7 个 `k1muse_*` 包；板端配置/运行基于该仓库的脱敏副本。Nav2、slam_toolbox 使用板端 apt 包（非完整工程仓库中的定制补丁源码），导航行为与历史实车定制版本可能存在差异。
 - **7 个包不自包含**：`extra_ros2` 提供 `foxglove_bridge`、`rosx_introspection`、`imu_ros2_device`、`ldlidar_stl_ros2`、`realsense2_camera(_msgs)`；缺少它们时对应节点/消息在编译或运行阶段不可用。新增 `extra_ros2` 依赖时同步更新该目录与 `setup_cross_env.sh` 的默认 `extra_source`。
 - **前端产物**：`k1muse_web/CMakeLists.txt` 在 `ros2_ws/src/k1muse_web/web/index.html` 缺失时直接 `FATAL_ERROR`；01 与 WSL setup 都会在缺失时执行 `npm ci && npm run build`（`.gitignore` 忽略该目录）。板端 01 通过 apt 安装 Node.js 18+；WSL `install_host_deps.sh` 会按需切到 Node.js 20。
 - **ORT 版本差异**：脚本固定官方 `+20261201` 归档。当前板端已装的是本地打包的 `spacemit-onnxruntime 2.0.8+k1muse1`，其 `libonnxruntime.so.*`/`libspacemit_ep.so.*` 哈希与官方 `20261201/0202/1215` 三个归档均不相同（仅确认同为 2.0.8 ABI）；01 在检测到 2.0.8 头/库已存在时会跳过安装，只有 `--force-custom-deps` 才会用官方归档覆盖。首次在干净板端安装前建议先核对 ABI/运行。
-- **sherpa 头文件与库**：仅安装 `K1MuseSherpaConfig.cmake` 引用的 6 个静态库及公开头目录（`Eigen`/`kaldifst`/`kaldi-decoder`/`fst`/`sherpa-onnx/csrc`）；不把 sherpa 自带 onnxruntime 或 kaldi-fbank 静态库装入前缀，特征库复用 AI SDK 的 `libkaldi-native-fbank-core.a`/`libkissfft-float.a`。
-- **AI SDK 路径**：01 默认安装到 `$HOME/AI_SDK/ai-sdk/output/staging`（可用 `K1_AI_SDK_DIR` 覆盖），安装 sherpa 时会把 `K1MuseSherpaConfig.cmake` 中的 staging 相对路径替换为实际 `home/<用户>/AI_SDK/ai-sdk/output/staging`；sysroot 导出和 `prepare_sysroot.py`/`check_env.py` 均按 `home/*/AI_SDK/...` 匹配，因此不要求板端用户名固定为 `bianbu`。
-- **模型来源**：ModelScope KWS 仓库 pin 到 `f360c3af05b218887669bf03d69d63042a1cd4e6`（含 int8 模型，`tokens.txt` LF 1627 字节）；需要 `git-lfs`。板端旧 `~/.cache/models/kws` 的文件字节与当前上游不同，脚本不依赖旧副本，按 manifest 校验新下载文件。模型路径相对 `2.上位机/源码文件` 保持与仓库配置一致。
+- **sherpa 头文件与库**：仅安装 `K1MuseSherpaConfig.cmake` 引用的 6 个静态库及公开头目录（`Eigen`/`kaldifst`/`kaldi-decoder`/`fst`/`sherpa-onnx/csrc`）；sherpa 自带的 onnxruntime 与 kaldi-fbank 静态库不装入前缀，特征库复用 AI SDK 的 `libkaldi-native-fbank-core.a`/`libkissfft-float.a`。
+- **AI SDK 路径**：01 默认安装到 `$HOME/AI_SDK/ai-sdk/output/staging`（可用 `K1_AI_SDK_DIR` 覆盖），安装 sherpa 时会把 `K1MuseSherpaConfig.cmake` 中的 staging 相对路径替换为实际 `home/<用户>/AI_SDK/ai-sdk/output/staging`；sysroot 导出和 `prepare_sysroot.py`/`check_env.py` 均按 `home/*/AI_SDK/...` 匹配，适配任意板端用户名。
+- **模型来源**：ModelScope KWS 仓库 pin 到 `f360c3af05b218887669bf03d69d63042a1cd4e6`（含 int8 模型，`tokens.txt` LF 1627 字节）；需要 `git-lfs`。板端旧 `~/.cache/models/kws` 的文件字节与当前上游不同，脚本按 manifest 校验新下载文件，不使用旧缓存。模型路径相对 `2.上位机/源码文件` 保持与仓库配置一致。
 - **02 路径策略**：运行时交互提示部署目录；生成的启动脚本用 `$START_DIR/<相对路径>`（`SOURCE_REL/CONFIG_REL/MAPS_REL`）而不是 `/home/<用户名>`；`K1_INSTALL_PREFIX` 默认 `${K1_INSTALL_PREFIX:-$HOME/k1_install}`。若把 `start_robot.sh` 移到不同目录，相对路径依然成立的前提是仓库与配置目录的相对位置不变；可用 `K1_SOURCE_ROOT/K1_CONFIG_DIR/K1_MAPS_DIR/K1_INSTALL_PREFIX` 覆盖。
 - **未执行的实机/破坏性步骤**：本次交付只做静态检查（`bash -n`、Python 语法、JSON、链接与脱敏检查），没有在板端或现有 WSL `~/k1-cross` 上执行 01/02/03/setup 或完整编译（遵守只读约束）。`01` 中的 AI SDK/sherpa/librealsense/robot_localization/llama.cpp 原生构建参数来自源码与板端既有构建记录，首次执行前建议在可回滚环境验证；`02` 修改 `/boot`/`/etc`/systemd，首次执行请保留备份。
 
@@ -187,7 +187,7 @@ K1_CROSS_HOME=~/k1-cross ~/k1-cross/bin/k1 config
 
 - **`check_env.py` 报 sysroot 缺 AI SDK 头文件**：确认板端 01 已执行并导出时包含 `$HOME/AI_SDK/ai-sdk/output/staging/{include,lib}`；或 `K1_AI_SDK_DIR` 指到了错误位置。
 - **k1 build 提示缺 realsense/vision_msgs/robot_localization**：01 未完成或 sysroot 是旧的；运行 `01 --check` 核对，再重新 `03_export_sysroot.sh`，在 WSL `setup_cross_env.sh --sysroot-tar ... --replace`。
-- **k1 build 把附带包删掉**：不要把 `extra_ros2` 拷进 `ros2_ws/src`；确认 `build-k1.ini` 的 `extra_source` 指向 `4.开发工具/交叉编译/extra_ros2`（`k1 config` 可查看）。
+- **k1 build 把附带包删掉**：`extra_ros2` 保持在独立目录，直接复制进 `ros2_ws/src` 会被主 `src` 的 rsync `--delete-delay` 删除；确认 `build-k1.ini` 的 `extra_source` 指向 `4.开发工具/交叉编译/extra_ros2`（`k1 config` 可查看）。
 - **前端构建失败/提示 web/index.html 缺失**：在板端或 WSL 执行 `cd <源码文件>/apps/k1muse_web && npm ci && npm run build`；确认 Node 版本 ≥18。
 - **02 找不到 RealSense udev 规则**：先完成 01 的 librealsense 安装（会写入 `/etc/udev/rules.d/99-realsense-libusb.rules`）。
 - **旧 `start_robot.sh` 引用 `test2.*`**：02 生成的脚本已改为 `pharmacy.c9ec58cfa976.warehouse.json`；若继续使用旧脚本请手工核对地图文件名与 `config/maps/` 内容。

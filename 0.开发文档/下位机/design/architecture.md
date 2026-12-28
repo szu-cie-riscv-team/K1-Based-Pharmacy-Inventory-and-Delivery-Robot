@@ -124,7 +124,7 @@ flowchart TD
 
 - 组合路线来自 `mdl_arm_carry_config.h` 的 `s_arm_routes[]` 与 `s_actions[]`；动作类型包括 `MOVE_POSE`、`MOVE_LINEAR`、`MOVE_J1`、`GRIPPER`、`GRIP`、等待（`0xFF`）与相对请求 TCP 的平移段。
 - 预检与执行前检查由 `task_arm_demo_start()`、`task_arm_demo_preflight()` 完成；受理后 ArmTask 独占平台并持续检查底盘/升降新鲜状态，条件失效时中止。
-- 终态 `DEMO` 先于匹配 `RESULT` 进入 FIFO，用于把终态持物/进度与 `RESULT` 配对；运行中的周期 `DEMO` 仅作进度展示，不能当作完成证明。
+- 终态 `DEMO` 先于匹配 `RESULT` 进入 FIFO，用于把终态持物/进度与 `RESULT` 配对；运行中的周期 `DEMO` 只用于展示进度，完成状态以终态 `DEMO` 为准。
 - 详细路线、步数、窗口与持物语义见 [通信协议](../spec/protocol.md) 与 [Carry 联调说明](../spec/arm_carry.md)。
 
 ## 5. 启动与复位路径

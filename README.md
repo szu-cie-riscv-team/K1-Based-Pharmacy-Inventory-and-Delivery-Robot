@@ -38,12 +38,12 @@ K1Muse 是一台面向药房场景的自主移动机器人：上位机运行于�
 6. **配置与模型**：运行配置位于 `2.上位机/源码文件/config/`（`fetch.yaml`、`fetch-restock.yaml`、`survey.yaml`、`yolo.yaml`、`ocr.yaml`、`voice_*.yaml`、`web.yaml`、`maps/` 等）。自训练 4 类药盒模型随仓库提供（`config/models/vision/med4/`）；OCR/KWS/VAD/ASR/LLM 模型按 `config/models/<目录>/README.md` 下载。云端意图需在 `config/cloud_api.yaml` 填写 `api_key`（默认留空）。`4.开发工具/交叉编译/board/01_install_board_deps.sh` 会按固定清单与 SHA-256 自动下载并校验这些模型。
 7. **标定与验收**：建图/定位、ArUco 标记、抓取工作空间、升降标定与动作表分别见 [上位机 Spec](0.开发文档/上位机/spec/README.md) 与 [下位机 Spec](0.开发文档/下位机/spec/README.md)。检测模型重训与量化见 [YOLO 模型训练工具](4.开发工具/YOLO模型训练/README.md)。
 
-## 验证状态
+## 验证状态与使用注意
 
-- **实机验证（按文档记录）**：上位机的盘点、多药取送、平台交付、规则/云端语音取药与盘点、OCR 旁路核验，以及补货的台面正抓与左托盘转存等已完成实机验证；范围与例外见 [上位机文档 §7](0.开发文档/上位机/README.md)，补货四层正放、跨批循环与满架退回等按 [补货规格](0.开发文档/上位机/spec/platform_restock.md) 执行。下位机历史实机验证见 [外部放置三组](0.开发文档/下位机/spec/external_place_demo.md)。
-- **已执行的离线检查**：下位机 `Tools/arm_debug` 105 项单元测试、`export_demo_profile.py --check`、`check_protocol_sync.py`（含 `--require-front`，核对固件与上位机 15 条组合命令与默认点位）通过；文档相对链接与脱敏扫描通过。上位机交叉编译脚本通过 `bash -n`/Python 语法检查，`prepare_sysroot.py` 通过合成归档测试；全链路尚未在干净板端/WSL 实跑。
-- **未在本交付环境验证**：MDK-ARM 重新编译、烧录、上电自动回零与实机运动；`01/02/03`、`setup_cross_env.sh`、`k1 build` 的完整实机执行。首次执行请在可回滚环境进行。
-- **已知边界**：`k1muse_manager/vendor/so101-ik/` 未随仓库提供（仅 `test_grasp_plan` 使用，缺失时自动跳过，不影响运行）；YOLO 训练数据不随仓库提供（随仓的 4 类检测模型可直接部署，重训需自备数据）；板端使用 apt 版 Nav2/slam_toolbox 而非历史定制补丁源码；第一次干净部署前请核对 ORT 与板端已有版本差异（见 [交叉编译 README](4.开发工具/交叉编译/README.md) 第 6 节）。
+- **实机运行**：上位机的盘点、多药取送、平台交付、规则/云端语音取药与盘点、OCR 旁路核验，以及补货的台面正抓与左托盘转存已在实机验证；具体范围与例外见 [上位机文档 §7](0.开发文档/上位机/README.md)，补货四层正放、跨批循环与满架退回等按 [补货规格](0.开发文档/上位机/spec/platform_restock.md) 执行。下位机历史实机验证见 [外部放置三组](0.开发文档/下位机/spec/external_place_demo.md)。
+- **离线检查**：下位机 `Tools/arm_debug` 105 项单元测试、`export_demo_profile.py --check`、`check_protocol_sync.py`（含 `--require-front`，核对固件与上位机 15 条组合命令与默认点位）已通过；文档相对链接与脱敏扫描通过。上位机交叉编译脚本通过 `bash -n`/Python 语法检查，`prepare_sysroot.py` 通过合成归档测试，完整流程尚未在干净板端与 WSL 环境跑通。
+- **待实机执行**：MDK-ARM 重新编译与烧录、上电自动回零与运动测试；`01/02/03`、`setup_cross_env.sh`、`k1 build` 的完整执行。首次运行建议放在可回滚的环境。
+- **使用注意**：`k1muse_manager/vendor/so101-ik/` 未随仓库提供，仅 `test_grasp_plan` 使用，缺失时自动跳过，不影响运行；YOLO 训练数据不随仓库提供，随仓的 4 类检测模型可直接部署，重训需自备数据；板端导航使用 apt 版 Nav2/slam_toolbox；在新板端首次安装前核对 ORT 与板端已有版本的差异（见 [交叉编译 README](4.开发工具/交叉编译/README.md) 第 6 节）。
 
 ## 脱敏与安全说明
 
