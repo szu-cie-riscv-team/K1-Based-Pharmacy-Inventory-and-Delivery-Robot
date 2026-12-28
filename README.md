@@ -14,7 +14,7 @@ K1Muse 是一台面向药房场景的自主移动机器人：上位机运行于�
 | `2.上位机/` | K1 板端软件：7 个 ROS 2 包源码、TypeScript + Vite 网页前端、脱敏运行配置与地图、4 类药盒视觉模型；板端设备树、udev/systemd、运行配置等系统资料 | [README](2.上位机/README.md) |
 | `3.下位机/` | STM32G474 固件源码（MDK-ARM AC6 + FreeRTOS）、PC 调试台与离线测试、接线与引脚文档 | [README](3.下位机/README.md) |
 | `4.开发工具/` | 板端依赖/系统配置/sysroot 导出、WSL 交叉编译与 `k1 build`、缺失第三方 ROS 包 `extra_ros2/`；YOLO 检测模型训练与 XSlim INT8 量化工具 | [README](4.开发工具/README.md) |
-| `5.测试数据/` | 测试数据目录 | — |
+| `5.测试数据/` | 性能实测与优化对比表：附录 B 基线表、20 轮复测、OCR/ASR+LLM 明细、YOLO Fast 对比与全链路收益表 | [README](5.测试数据/README.md) |
 | `6.演示视频/` | 演示视频目录 | — |
 | `LICENSE` | 仓库根许可证（MIT）；子目录另有许可证/第三方声明的从其规定 | [LICENSE](LICENSE) |
 
