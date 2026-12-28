@@ -1,0 +1,2 @@
+# 先切换到固件工程根目录（例如 3.下位机/EmbodiedAI_Robot），再执行：
+# powershell -ExecutionPolicy Bypass -File Tools\fix_freertos_ac6_port.ps1

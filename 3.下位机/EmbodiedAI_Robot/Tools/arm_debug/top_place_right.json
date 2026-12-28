@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "description": "Fixed 50 mm cube / right tray bench tuning. MODEL INITIAL VALUES, not calibrated. Confirm TCP offset, cube heading, clearance and lift height at every checkpoint. No automatic HOME or lift motion.",
+  "reference": "Lower-hole CAD fit: floor centre [0.02308,-0.09280,-0.0415] m; TCP drop Z assumes a 0.040 m TCP-to-cube-bottom offset. Calibrate before release.",
+  "settings": {
+    "command_timeout_s": 8.0,
+    "status_max_age_s": 0.5,
+    "pose_reached_m": 0.01,
+    "gripper_reached_rad": 0.2,
+    "require_lift_ready": true
+  },
+  "profiles": {
+    "top": {
+      "target_xyz": [
+        0.27,
+        0.0,
+        -0.01
+      ]
+    }
+  },
+  "actions": {
+    "open": {
+      "command": "gripper",
+      "angle_rad": 1.3
+    },
+    "grip": {
+      "command": "grip"
+    },
+    "stop": {
+      "command": "stop"
+    },
+    "top.check_ready": {
+      "command": "checkpoint",
+      "message": "MODEL INITIAL VALUES: verify lift is homed/stationary, TCP/cube alignment and a clear path to low ready"
+    },
+    "top.check_grip": {
+      "command": "checkpoint",
+      "message": "Verify the lifted cube is held stably and its bottom clears the pickup surface"
+    },
+    "top.check_turn": {
+      "command": "checkpoint",
+      "message": "Verify retraction/arm clearance before J1 rotation; other joints will be held"
+    },
+    "top.check_place": {
+      "command": "checkpoint",
+      "message": "Verify cube heading, tray alignment, calibrated TCP drop Z and gripper/rim clearance before descending"
+    },
+    "top.check_release": {
+      "command": "checkpoint",
+      "message": "Verify cube bottom is at the support surface and stable before opening the gripper"
+    },
+    "top.ready_low": {
+      "command": "move_pose",
+      "pose": [
+        0.24,
+        0.0,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "timeout_s": 34.0
+    },
+    "top.pick_approach": {
+      "command": "move_linear",
+      "pose": [
+        0.27,
+        0.0,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "relative_to": "top",
+      "speed_scale": 1.0
+    },
+    "top.pick_down": {
+      "command": "move_linear",
+      "pose": [
+        0.27,
+        0.0,
+        -0.01,
+        0.0,
+        1.5707963267948966
+      ],
+      "relative_to": "top",
+      "speed_scale": 1.0
+    },
+    "top.pick_lift": {
+      "command": "move_linear",
+      "pose": [
+        0.27,
+        0.0,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "relative_to": "top",
+      "speed_scale": 1.0
+    },
+    "top.retract": {
+      "command": "move_linear",
+      "pose": [
+        0.132964,
+        0.0,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "speed_scale": 1.0
+    },
+    "top.turn_right": {
+      "command": "move_j1",
+      "joint_rad": 1.737079,
+      "speed_scale": 1.0
+    },
+    "top.right_hover": {
+      "command": "move_linear",
+      "pose": [
+        0.02308,
+        -0.0928,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "speed_scale": 1.0
+    },
+    "top.right_place": {
+      "command": "move_linear",
+      "pose": [
+        0.02308,
+        -0.0928,
+        -0.0015,
+        0.0,
+        1.5707963267948966
+      ],
+      "speed_scale": 1.0
+    },
+    "top.right_retreat": {
+      "command": "move_linear",
+      "pose": [
+        0.02308,
+        -0.0928,
+        0.045,
+        0.0,
+        1.5707963267948966
+      ],
+      "speed_scale": 1.0
+    }
+  },
+  "sequences": {
+    "top-pick-low": [
+      "top.check_ready",
+      "open",
+      "top.ready_low",
+      "top.pick_approach",
+      "top.pick_down",
+      "grip",
+      "top.pick_lift",
+      "top.check_grip"
+    ],
+    "top-retract": [
+      "top.retract",
+      "top.check_turn"
+    ],
+    "top-turn-right": [
+      "top.check_turn",
+      "top.turn_right",
+      "top.right_hover",
+      "top.check_place"
+    ],
+    "top-place-right": [
+      "top.check_place",
+      "top.right_place",
+      "top.check_release",
+      "open",
+      "top.right_retreat"
+    ],
+    "top-cycle-right": [
+      "top.check_ready",
+      "open",
+      "top.ready_low",
+      "top.pick_approach",
+      "top.pick_down",
+      "grip",
+      "top.pick_lift",
+      "top.check_grip",
+      "top.retract",
+      "top.check_turn",
+      "top.turn_right",
+      "top.right_hover",
+      "top.check_place",
+      "top.right_place",
+      "top.check_release",
+      "open",
+      "top.right_retreat"
+    ],
+    "top-dry-run-right": [
+      "top.check_ready",
+      "open",
+      "top.ready_low",
+      "top.pick_approach",
+      "top.pick_down",
+      "top.pick_lift",
+      "top.retract",
+      "top.check_turn",
+      "top.turn_right",
+      "top.right_hover",
+      "top.check_place",
+      "top.right_place",
+      "top.check_release",
+      "open",
+      "top.right_retreat"
+    ]
+  }
+}

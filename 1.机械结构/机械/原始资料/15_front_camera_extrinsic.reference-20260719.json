@@ -1,0 +1,40 @@
+{
+  "evidence_status": "REFERENCE_NOT_REPROJECTION_ACCEPTED",
+  "reference_date": "2026-07-19",
+  "reference_root": "历史上位机工程（原个人路径已省略）",
+  "reference_xacro": "k1muse_slam_ros/src/k1muse_description/urdf/musepi_robot.urdf.xacro",
+  "reference_xacro_sha256": "07f0257e8fecc37e52d47b1134f4f07e2f110f031c6bfc99d0425408b89b8d5f",
+  "board_xacro_sha256_observed_20260717": "5f5e79607c79549510e970725e82081d2d362afdf5f46676754282c3568ab693",
+  "frame_contract": {
+    "base_footprint_to_base_link": {
+      "xyz_m": [0.0, 0.0, 0.07825],
+      "rpy_rad": [0.0, 0.0, 0.0]
+    },
+    "base_link_to_lift_base_link": {
+      "xyz_m": [0.0, 0.0, 0.05],
+      "rpy_rad": [0.0, 0.0, 0.0]
+    },
+    "lift_joint": {
+      "axis": [0.0, 0.0, 1.0],
+      "position_source": "/joint_states name=lift_joint from fresh real MCU lift status"
+    },
+    "lift_stage_link_to_depth_camera_link": {
+      "xyz_m": [0.140406, 0.0, 0.0],
+      "rpy_rad": [0.0, 0.0, 0.0]
+    },
+    "depth_camera_link_to_depth_camera_optical_frame": {
+      "xyz_m": [0.0, 0.0, 0.0],
+      "rpy_rad": [-1.57079632679, 0.0, -1.57079632679]
+    },
+    "depth_camera_optical_frame_to_camera_color_optical_frame": {
+      "xyz_m": [0.0, 0.0, 0.0],
+      "rpy_rad": [0.0, 0.0, 0.0]
+    }
+  },
+  "deployment_status": {
+    "source_contract_connected": true,
+    "board_deployed": false,
+    "source_time_tf_verified_at_lift_heights": false,
+    "reprojection_accepted": false
+  }
+}

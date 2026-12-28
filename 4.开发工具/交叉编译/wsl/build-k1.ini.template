@@ -1,0 +1,17 @@
+# Template for ~/k1-cross/config/build-k1.ini.
+# setup_cross_env.sh fills these paths automatically; edit here only if you prefer manual setup.
+# Both Linux paths (/mnt/c/...) and Windows paths (C:\...) are accepted by k1.
+
+[paths]
+source = <robo_k1>/2.上位机/源码文件/ros2_ws/src
+extra_source = <robo_k1>/4.开发工具/交叉编译/extra_ros2
+workspace = ~/ros2_ws
+zip = <Windows Desktop>/k1_install.zip
+
+[build]
+jobs = auto
+parallel_workers = 4
+executor = parallel
+ccache = true
+zip_level = 1
+type = Release

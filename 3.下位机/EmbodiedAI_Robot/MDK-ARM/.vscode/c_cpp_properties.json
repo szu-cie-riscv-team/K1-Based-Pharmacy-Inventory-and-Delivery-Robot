@@ -1,0 +1,53 @@
+{
+    "configurations": [
+        {
+            "name": "STM32G474 (armclang)",
+            "compilerPath": "armclang.exe",
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c99",
+            "cppStandard": "c++17",
+            "compileCommands": "${workspaceFolder}/out/EmbodiedAI_Robot/EmbodiedAI_Robot/compile_commands.json",
+            "compilerArgs": [
+                "--target=arm-arm-none-eabi",
+                "-mcpu=Cortex-M4",
+                "-mfpu=fpv4-sp-d16",
+                "-mfloat-abi=hard"
+            ],
+            "defines": [
+                "STM32G474xx",
+                "USE_HAL_DRIVER",
+                "_RTE_",
+                "__FPU_PRESENT=1U",
+                "__TARGET_FPU_VFP"
+            ],
+            "includePath": [
+                "${workspaceFolder}/RTE/_EmbodiedAI_Robot",
+                "${workspaceFolder}/../Core/Inc",
+                "${workspaceFolder}/../Drivers/STM32G4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy",
+                "${workspaceFolder}/../Drivers/CMSIS/Include",
+                "${workspaceFolder}/../Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                "${workspaceFolder}/../Application/Algorithm",
+                "${workspaceFolder}/../Application/Device",
+                "${workspaceFolder}/../Application/Driver",
+                "${workspaceFolder}/../Application/Module",
+                "${workspaceFolder}/tmp/EmbodiedAI_Robot+EmbodiedAI_Robot"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/RTE/_EmbodiedAI_Robot",
+                    "${workspaceFolder}/../Core/Inc",
+                    "${workspaceFolder}/../Drivers/STM32G4xx_HAL_Driver/Inc",
+                    "${workspaceFolder}/../Drivers/CMSIS/Include",
+                    "${workspaceFolder}/../Drivers/CMSIS/Device/ST/STM32G4xx/Include",
+                    "${workspaceFolder}/../Application/Algorithm",
+                    "${workspaceFolder}/../Application/Device",
+                    "${workspaceFolder}/../Application/Driver",
+                    "${workspaceFolder}/../Application/Module"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        }
+    ],
+    "version": 4
+}

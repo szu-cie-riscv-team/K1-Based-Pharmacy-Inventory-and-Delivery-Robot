@@ -1,0 +1,14 @@
+{
+  "archives": {
+    "asio-1.28.0.tar.gz": "226438b0798099ad2a202563a83571ce06dd13b570d8fded4840dbc1f97fa328",
+    "foxglove-0.8.2.tar.gz": "cf735d236335599bf9f1d11998d00ed31c56a05eef4c3f0072d7f4c885f9a88e",
+    "rapidjson-1.1.0.tar.gz": "bf7ced29704a1e696fbccf2a2b4ea068e7774fa37f6d7dd4039d0787f8bed98e",
+    "rosx-1.0.2.tar.gz": "e550e85674157e8fdd8a72eae4aa4ef5c6a45251360c6a301cfffdf2ffbf7815",
+    "websocketpp-0.8.2.tar.gz": "6ce889d85ecdc2d8fa07408d6787e7352510750daa66b5ad44aacb47bea76755"
+  },
+  "bridge": "0.8.2",
+  "rosx_introspection": "1.0.2",
+  "websocketpp": "0.8.2",
+  "asio": "1.28.0",
+  "rapidjson": "1.1.0"
+}

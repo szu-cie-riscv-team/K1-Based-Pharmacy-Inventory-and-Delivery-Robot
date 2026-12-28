@@ -1,0 +1,63 @@
+--- a/src/backends/sensevoice/sensevoice_model.cpp
++++ b/src/backends/sensevoice/sensevoice_model.cpp
+@@ -323,32 +323,34 @@
+         double flatten_time_ms =
+             std::chrono::duration<double, std::milli>(flat_end - flat_start).count();
+ 
+-        // Always print performance breakdown
+-        std::cout << "\n=== Performance Breakdown ===" << std::endl;
+-        std::cout << "Feature extraction: " << std::fixed << std::setprecision(2)
+-                << last_stats_.feature_time_ms / 1000.0 << "s ("
+-                << std::setprecision(2)
+-                << (last_stats_.feature_time_ms / last_stats_.total_time_ms * 100)
+-                << "%)" << std::endl;
+-        std::cout << "Data flattening: " << std::fixed << std::setprecision(2)
+-                << flatten_time_ms / 1000.0 << "s ("
+-                << std::setprecision(2)
+-                << (flatten_time_ms / last_stats_.total_time_ms * 100)
+-                << "%)" << std::endl;
+-        std::cout << "ONNX inference: " << std::fixed << std::setprecision(2)
+-                << last_stats_.inference_time_ms / 1000.0 << "s ("
+-                << std::setprecision(2)
+-                << (last_stats_.inference_time_ms / last_stats_.total_time_ms * 100)
+-                << "%)" << std::endl;
+-        std::cout << "Token decoding: " << std::fixed << std::setprecision(2)
+-                << last_stats_.decode_time_ms / 1000.0 << "s ("
+-                << std::setprecision(2)
+-                << (last_stats_.decode_time_ms / last_stats_.total_time_ms * 100)
+-                << "%)" << std::endl;
+-        std::cout << "Total (model): " << std::fixed << std::setprecision(2)
+-                << last_stats_.total_time_ms / 1000.0 << "s, Audio: "
+-                << last_stats_.audio_duration_ms / 1000.0 << "s, RTF: "
+-                << std::setprecision(3) << last_stats_.rtf << std::endl;
++        if (verbose_) {
++            // Detailed performance output is opt-in, as documented by setVerbose().
++            std::cout << "\n=== Performance Breakdown ===" << std::endl;
++            std::cout << "Feature extraction: " << std::fixed << std::setprecision(2)
++                    << last_stats_.feature_time_ms / 1000.0 << "s ("
++                    << std::setprecision(2)
++                    << (last_stats_.feature_time_ms / last_stats_.total_time_ms * 100)
++                    << "%)" << std::endl;
++            std::cout << "Data flattening: " << std::fixed << std::setprecision(2)
++                    << flatten_time_ms / 1000.0 << "s ("
++                    << std::setprecision(2)
++                    << (flatten_time_ms / last_stats_.total_time_ms * 100)
++                    << "%)" << std::endl;
++            std::cout << "ONNX inference: " << std::fixed << std::setprecision(2)
++                    << last_stats_.inference_time_ms / 1000.0 << "s ("
++                    << std::setprecision(2)
++                    << (last_stats_.inference_time_ms / last_stats_.total_time_ms * 100)
++                    << "%)" << std::endl;
++            std::cout << "Token decoding: " << std::fixed << std::setprecision(2)
++                    << last_stats_.decode_time_ms / 1000.0 << "s ("
++                    << std::setprecision(2)
++                    << (last_stats_.decode_time_ms / last_stats_.total_time_ms * 100)
++                    << "%)" << std::endl;
++            std::cout << "Total (model): " << std::fixed << std::setprecision(2)
++                    << last_stats_.total_time_ms / 1000.0 << "s, Audio: "
++                    << last_stats_.audio_duration_ms / 1000.0 << "s, RTF: "
++                    << std::setprecision(3) << last_stats_.rtf << std::endl;
++        }
+ 
+         return {decoded.text, decoded.emotion};
+     } catch (const std::exception& e) {

@@ -12,7 +12,7 @@
 | `systemd/k1-resource-affinity.service` | `/etc/systemd/system/k1-resource-affinity.service` | 启动时执行一次 IRQ 绑核脚本 |
 | `systemd/bluetooth/k1muse-spp.conf` | `/etc/systemd/system/bluetooth.service.d/k1muse-spp.conf` | 蓝牙服务以 `--compat` 启动并注册 SPP channel 1 |
 | `scripts/k1-resource-affinity` | `/usr/local/sbin/k1-resource-affinity`（可执行） | 将指定 K1 设备中断绑定到 CPU7，支持检查与恢复 |
-| `scripts/start_robot.sh` | `/home/bianbu/start_robot.sh` | 现场启动取送/盘点组合运行组（配置文件、地图与语音入口） |
+| `scripts/start_robot.sh` | `/home/bianbu/start_robot.sh` | 现场启动取送/盘点组合运行组（配置文件、地图、OCR 与语音入口）；与 `4.开发工具/交叉编译/board/02_configure_board.sh` 生成的默认脚本一致 |
 | `kernel_cmdline.txt` | `/proc/cmdline`（只读采集） | 当前内核命令行快照 |
 
 ## 串口与设备别名（udev）
@@ -95,4 +95,4 @@ ExecStartPost=/usr/bin/sdptool add --channel=1 SP
 | `/home/bianbu/maps` | 地图 PGM/YAML、标点、仓库 JSON 与库存快照 |
 | `/home/bianbu/start_robot.sh` | 现场启动脚本（本目录 `scripts/start_robot.sh`）：加载 `/opt/ros/humble` 与 `k1_install`，传入统一 `config_dir`、各 YAML、仓库与地图路径并启动 `k1muse_web/robot.launch.py` |
 
-`start_robot.sh` 中 `warehouse_config_file` 与 `config_dir` 指向板端实际路径；运行前需确认机器人在保存原点、初始朝向、夹爪与载物台为空，脚本会重置底盘里程并可能执行 ARM/LIFT 准备动作。
+`start_robot.sh` 以脚本所在目录 `$START_DIR` 为基准解析路径（默认布局为 `$HOME/start_robot.sh`、仓库 `$HOME/robo_k1`、配置 `$HOME/k1muse_config`、地图 `$HOME/maps`、安装前缀 `$HOME/k1_install`），可用 `K1_SOURCE_ROOT`、`K1_CONFIG_DIR`、`K1_MAPS_DIR`、`K1_INSTALL_PREFIX` 覆盖；启动前会 `cd` 到上位机源码根目录以解析相对模型路径，`warehouse_config_file` 使用仓库内的 `pharmacy.c9ec58cfa976.warehouse.json`。其他部署布局建议直接运行 `4.开发工具/交叉编译/board/02_configure_board.sh` 按实际目录重新生成该脚本。运行前需确认机器人在保存的建图起点、保持初始朝向、夹爪与左右载物台为空，脚本会重置底盘里程并可能执行 ARM/LIFT 准备动作。

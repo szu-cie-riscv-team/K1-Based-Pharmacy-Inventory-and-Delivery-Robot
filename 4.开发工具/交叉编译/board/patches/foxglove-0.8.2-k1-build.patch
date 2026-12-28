@@ -1,0 +1,70 @@
+--- a/ros2_ws/src/foxglove_bridge_vendor/CMakeLists.txt
++++ b/ros2_ws/src/foxglove_bridge_vendor/CMakeLists.txt
+@@ -27,7 +27,8 @@
+ find_package(nlohmann_json QUIET)
+ find_package(OpenSSL REQUIRED)
+ find_package(Threads REQUIRED)
+-find_package(websocketpp REQUIRED)
++# K1: pinned header-only dependencies; no target sysroot mutation required.
++include_directories(SYSTEM vendor/websocketpp-0.8.2 vendor/asio-asio-1-28-0/asio/include)
+ find_package(ZLIB REQUIRED)
+ 
+ if(NOT CMAKE_BUILD_TYPE)
+@@ -53,13 +54,16 @@
+ 
+ # Get git commit hash and replace variables in version.cpp.in
+ find_program(GIT_SCM git DOC "Git version control")
+-if (GIT_SCM)
++if (GIT_SCM AND EXISTS "${CMAKE_SOURCE_DIR}/.git")
+   execute_process(
+     COMMAND ${GIT_SCM} describe --always --dirty --exclude="*"
+     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+     OUTPUT_VARIABLE FOXGLOVE_BRIDGE_GIT_HASH
+     OUTPUT_STRIP_TRAILING_WHITESPACE
+   )
++endif()
++if(NOT FOXGLOVE_BRIDGE_GIT_HASH)
++  set(FOXGLOVE_BRIDGE_GIT_HASH "0.8.2-vendored")
+ endif()
+ set(FOXGLOVE_BRIDGE_VERSION "${CMAKE_PROJECT_VERSION}")
+ configure_file(foxglove_bridge_base/src/version.cpp.in
+--- a/ros2_ws/src/rosx_introspection/CMakeLists.txt
++++ b/ros2_ws/src/rosx_introspection/CMakeLists.txt
+@@ -5,7 +5,7 @@
+ 
+ option(CMAKE_POSITION_INDEPENDENT_CODE "Set -fPIC" ON)
+ 
+-include(cmake/CPM.cmake)
++# K1 ROS 2 deployment uses installed FastCDR and pinned RapidJSON headers.
+ 
+ find_package(ament_cmake QUIET)
+ 
+@@ -61,15 +61,8 @@
+ endif()
+ 
+ 
+-find_package(RapidJSON QUIET)
+-
+-if(NOT RapidJSON_FOUND)
+-    message(STATUS "Downloading RapidJSON with CPM")    
+-    CPMAddPackage(NAME rapidjson
+-        GIT_TAG v1.1.0
+-        GITHUB_REPOSITORY "Tencent/rapidjson"
+-        OPTIONS "RAPIDJSON_BUILD_EXAMPLES OFF" "RAPIDJSON_BUILD_TESTS OFF" "RAPIDJSON_BUILD_DOC OFF")
+-endif()
++target_include_directories(rosx_introspection SYSTEM PRIVATE
++    ${CMAKE_CURRENT_SOURCE_DIR}/vendor/rapidjson-1.1.0/include)
+ 
+ 
+ ###############################################
+--- a/ros2_ws/src/rosx_introspection/vendor/rapidjson-1.1.0/include/rapidjson/document.h
++++ b/ros2_ws/src/rosx_introspection/vendor/rapidjson-1.1.0/include/rapidjson/document.h
+@@ -316,7 +316,7 @@
+ 
+     GenericStringRef(const GenericStringRef& rhs) : s(rhs.s), length(rhs.length) {}
+ 
+-    GenericStringRef& operator=(const GenericStringRef& rhs) { s = rhs.s; length = rhs.length; }
++    GenericStringRef& operator=(const GenericStringRef& rhs) = delete;
+ 
+     //! implicit conversion to plain CharType pointer
+     operator const Ch *() const { return s; }

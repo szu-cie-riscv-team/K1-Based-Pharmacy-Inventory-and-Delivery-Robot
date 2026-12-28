@@ -1,0 +1,9 @@
+{
+    "targetSet": {
+        "EmbodiedAI_Robot": {
+            "activeTargetType": "EmbodiedAI_Robot"
+        }
+    },
+    "activeSolution": "../EmbodiedAI_Robot.csolution.yml",
+    "activeTarget": "EmbodiedAI_Robot"
+}

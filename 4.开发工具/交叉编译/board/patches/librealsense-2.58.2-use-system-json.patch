@@ -1,0 +1,14 @@
+diff --git a/CMake/external_json.cmake b/CMake/external_json.cmake
+index 74fd119..271d0af 100644
+--- a/CMake/external_json.cmake
++++ b/CMake/external_json.cmake
+@@ -1,3 +1,9 @@
++# Prefer the installed board dependency for offline native builds.
++if(K1_USE_SYSTEM_JSON)
++    find_package(nlohmann_json 3.11.3 CONFIG REQUIRED)
++    message(STATUS "Using system nlohmann_json ${nlohmann_json_VERSION}")
++    return()
++endif()
+ cmake_minimum_required(VERSION 3.10)
+ include(ExternalProject)
+ 

@@ -1,0 +1,134 @@
+{
+  "units": {
+    "length": "meter",
+    "angle": "radian"
+  },
+  "interface_policy": {
+    "move_xyz": "exact_or_rejected",
+    "move_pose": "exact_or_rejected",
+    "target_echo_tolerance": 0.002,
+    "unreachable_action": "reject_and_hold_current_target",
+    "automatic_target_adjustment": false,
+    "boundary_probe": {
+      "owner": "K1 host grasp planner",
+      "method": "host_side_binary_search_with_independent_move_pose_requests",
+      "iterations": 8,
+      "firmware_feature": false
+    }
+  },
+  "firmware_gross_guard": {
+    "description": "Fast input guard only. Passing it does not prove IK reachability.",
+    "x_min": -0.55,
+    "x_max": 0.55,
+    "y_min": -0.55,
+    "y_max": 0.55,
+    "z_min": -0.55,
+    "z_max": 0.6,
+    "r_min": 0.0,
+    "r_max": 0.55,
+    "ik_position_tolerance": 0.005,
+    "joint_hard_margin": 0.02
+  },
+  "source": {
+    "generator": "Tools/sample_so101_workspace.py",
+    "urdf": "so101_new_calib.urdf",
+    "sample_count": 50000
+  },
+  "arm_workspace": {
+    "description": "Historical 5%-95% sampled FK percentile bounds. Reference only; never use as an acceptance region.",
+    "radial_fields_valid": false,
+    "x_min": -0.099784,
+    "x_max": 0.346764,
+    "y_min": -0.301331,
+    "y_max": 0.29945,
+    "z_min": -0.126159,
+    "z_max": 0.478462,
+    "r_min": 0.0,
+    "r_max": 1000.0
+  },
+  "preferred_grasp": {
+    "x": 0.135531,
+    "y": 0.0,
+    "z": 0.181608
+  },
+  "front_grasp_workspace": {
+    "description": "Historical recommended grasp window, not the physical limit and not proof of IK reachability.",
+    "x_min": 0.099247,
+    "x_max": 0.364979,
+    "y_min": -0.123164,
+    "y_max": 0.122872,
+    "z_min": -0.10552,
+    "z_max": 0.440926,
+    "r_min": 0.106255,
+    "r_max": 0.413633
+  },
+  "front_preferred_grasp": {
+    "x": 0.201741,
+    "y": 0.0,
+    "z": 0.154404,
+    "r": 0.221362
+  },
+  "exact_mode_workspace_scan": {
+    "date": "2026-07-16",
+    "lift_z_tested": [
+      0.02
+    ],
+    "high_lift_repeat_skipped": true,
+    "base_grid_points": 180,
+    "exact": 50,
+    "rejected": 130,
+    "max_position_error": 0.0181,
+    "fault_flags": 0,
+    "slices": [
+      {
+        "arm_z": 0.02,
+        "boundary_r_min": 0.281,
+        "boundary_r_max": 0.435,
+        "exact": 10,
+        "rejected": 50,
+        "max_position_error": 0.0168
+      },
+      {
+        "arm_z": 0.18,
+        "boundary_r_min": 0.327,
+        "boundary_r_max": 0.471,
+        "exact": 20,
+        "rejected": 40,
+        "max_position_error": 0.0181
+      },
+      {
+        "arm_z": 0.34,
+        "boundary_r_min": 0.301,
+        "boundary_r_max": 0.408,
+        "exact": 20,
+        "rejected": 40,
+        "max_position_error": 0.017
+      }
+    ]
+  },
+  "top_side_boundary_reference": {
+    "description": "Historical Top/Side boundary measurements. Top pitch=1.500 rad was an approximation, not the current pi/2 target. Preserve original scan conditions; these bounds do not validate the current 90-degree motion. Use current full-path IK and RESULT.",
+    "top": {
+      "forward": {
+        "fixed": "y=0,z=0.050,roll=0,pitch=1.500",
+        "x_max": 0.3052
+      },
+      "lateral": {
+        "fixed": "x=0.300,z=0.050,roll=0,pitch=1.500",
+        "y_min": -0.0604,
+        "y_max": 0.0604
+      }
+    },
+    "side": {
+      "forward": {
+        "fixed": "y=0,z=0.180,roll=pi/2,pitch=0",
+        "x_max": 0.4713
+      },
+      "lateral": {
+        "fixed": "x=0.430,z=0.180,roll=pi/2,pitch=0",
+        "y_min": -0.1884,
+        "y_max": 0.1884
+      }
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "platform": {
+    "os": "Bianbu 2.3.5 (Noble)",
+    "kernel": "6.6.63",
+    "arch": "riscv64",
+    "ros": "humble"
+  },
+  "ort": {
+    "version": "2.0.8",
+    "tag": "20261201",
+    "url": "https://archive.spacemit.com/spacemit-ai/onnxruntime/spacemit-ort.riscv64.2.0.8%2B20261201.tar.gz",
+    "archive_sha256": "239ff70e49c5073b34cf64625b2d2a8e63183954f0c387166b135baa2e39606e",
+    "archive_bytes": 15938895
+  },
+  "ai_sdk": {
+    "url": "https://github.com/spacemit-com/ai-sdk.git",
+    "archive_url": "https://github.com/spacemit-com/ai-sdk/archive/1b0df4753d7e623e39248911a9435cadaff593b1.tar.gz",
+    "commit": "1b0df4753d7e623e39248911a9435cadaff593b1",
+    "submodules": {
+      "asr": {
+        "commit": "e287d2c6e417f0626ec6dafa47ef5e4f69168db1",
+        "archive_url": "https://github.com/spacemit-com/model-zoo-asr/archive/e287d2c6e417f0626ec6dafa47ef5e4f69168db1.tar.gz"
+      },
+      "vad": {
+        "commit": "4124a85a8efe8c3047aef5cad621b8c208c4723b",
+        "archive_url": "https://github.com/spacemit-com/model-zoo-vad/archive/4124a85a8efe8c3047aef5cad621b8c208c4723b.tar.gz"
+      }
+    },
+    "patches": [
+      "asr-sensevoice-ep-affinity.patch",
+      "spacemit-sensevoice-verbose-perf.patch"
+    ],
+    "install_prefix_relative_to_home": "AI_SDK/ai-sdk/output/staging"
+  },
+  "sherpa_onnx": {
+    "version": "1.13.1",
+    "url": "https://github.com/k2-fsa/sherpa-onnx",
+    "commit": "f3b1a9da8d6e0e6cdb21387d41d25f8c8e10d3cc",
+    "archive_url": "https://github.com/k2-fsa/sherpa-onnx/archive/f3b1a9da8d6e0e6cdb21387d41d25f8c8e10d3cc.tar.gz",
+    "install_prefix": "/opt/k1muse-deps/sherpa-onnx/1.13.1"
+  },
+  "librealsense": {
+    "version": "2.58.2",
+    "url": "https://github.com/realsenseai/librealsense",
+    "commit": "5330e760a266d19c7e1e7ec7ada8caa4ff8b3196",
+    "archive_url": "https://github.com/realsenseai/librealsense/archive/5330e760a266d19c7e1e7ec7ada8caa4ff8b3196.tar.gz",
+    "patch": "librealsense-2.58.2-use-system-json.patch",
+    "install_prefix": "/usr/local"
+  },
+  "robot_localization": {
+    "version": "3.5.4",
+    "url": "https://github.com/cra-ros-pkg/robot_localization",
+    "commit": "8696ee5a9e4f959fcaae37835dcf2ed12ead581b",
+    "archive_url": "https://github.com/cra-ros-pkg/robot_localization/archive/8696ee5a9e4f959fcaae37835dcf2ed12ead581b.tar.gz",
+    "install_prefix": "/opt/ros/humble"
+  },
+  "llama_cpp": {
+    "version": "0.2.2",
+    "url": "https://github.com/spacemit-com/llama.cpp",
+    "commit": "51c81f90f0b7f15e13d6f10376fbc95da210104e",
+    "archive_url": "https://github.com/spacemit-com/llama.cpp/archive/51c81f90f0b7f15e13d6f10376fbc95da210104e.tar.gz",
+    "patch": "llama-0.2.2-honor-disable-tcm.patch",
+    "install_prefix": "/usr"
+  },
+  "toolchain": {
+    "name": "spacemit-toolchain-linux-glibc-x86_64-v1.2.4",
+    "url": "https://archive.spacemit.com/toolchain/spacemit-toolchain-linux-glibc-x86_64-v1.2.4.tar.xz",
+    "archive_bytes": 453196620,
+    "sha256": "f93b4a16de8c7cd6a147cddcfb490678e88df35570e178b3164138be28fa06b6"
+  },
+  "board_config": {
+    "dtb_sha256": "b2b2abec951db9ed233869f18546a1e9b356f77a33426be654607de55992546b",
+    "kernel": "6.6.63"
+  }
+}

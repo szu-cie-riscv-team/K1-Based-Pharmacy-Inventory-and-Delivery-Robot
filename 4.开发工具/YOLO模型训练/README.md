@@ -52,8 +52,10 @@ setup_env → check_env → download_assets → prepare_data → train → expor
 
 ## 3. 目录结构
 
+本工具位于 `robo_k1/4.开发工具/YOLO模型训练/`，与 `robo_k1/4.开发工具/交叉编译/` 并列。以下均为相对本目录的路径。
+
 ```text
-4.开发工具/
+4.开发工具/YOLO模型训练/
 ├── README.md                     # 本文件
 ├── config.example.yaml           # 完整配置模板
 ├── configs/

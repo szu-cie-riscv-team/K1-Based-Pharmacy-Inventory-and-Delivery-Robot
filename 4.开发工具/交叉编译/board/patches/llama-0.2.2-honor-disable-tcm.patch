@@ -1,0 +1,16 @@
+--- a/ggml/src/ggml-cpu/spacemit/spacemit_spert_adapter.cpp
++++ b/ggml/src/ggml-cpu/spacemit/spacemit_spert_adapter.cpp
+@@ -34,6 +34,13 @@
+ }
+ 
+ void * spacemit_spert_shared_buffer(long * out_size) {
++    // Honor the existing ggml-only flag without changing the shared runtime.
++    if (!ggml::cpu::riscv64_spacemit::global_spine_env_info.use_tcm) {
++        if (out_size) {
++            *out_size = 0;
++        }
++        return nullptr;
++    }
+     if (t_ctx) {
+         spert::SharedBufferView v = spert::detail::ctx_shared_buffer();
+         if (out_size) {
