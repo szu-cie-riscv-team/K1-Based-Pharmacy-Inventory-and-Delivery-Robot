@@ -1,0 +1,9 @@
+# Keep Linux entry points and patch inputs usable in Windows source archives.
+*.sh text eol=lf
+*.patch text eol=lf
+k1-resource-affinity text eol=lf
+**/scripts/*.py text eol=lf
+**/wsl/*.py text eol=lf
+**/board/lib/*.py text eol=lf
+env_k1-x.txt text eol=lf
+6.演示视频/*.mp4 filter=lfs diff=lfs merge=lfs -text

@@ -130,6 +130,8 @@ K1_CROSS_HOME=~/k1-cross ~/k1-cross/bin/k1 config
 
 ### 02_configure_board.sh
 
+首次运行前请[核对网页地图目录、任务仓库文件与普通用户写权限](../../部署指南.md#部署后核对配置目录)。`--maps-dir` 控制复制目标和启动脚本中的仓库文件路径，未改写 `web.yaml` 的 `maps_directory`。
+
 | 选项 | 作用 |
 | --- | --- |
 | `--dry-run` | 打印计划/路径，不修改（不需要 root） |

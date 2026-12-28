@@ -2,7 +2,7 @@
 
 本页用架构图描述当前节点、接口与业务流程。系统职责、数据与配置说明见[系统说明](system.md)，阶段启停与核分配见[生命周期与资源分配](system/lifecycle.md)。图中实线表示当前源码的数据或控制关系，虚线配合标签表示可选、按需或一次性关系。
 
-云端与本地源码使用同一多药清单，例如 `{"fetch":[["酒精",2],["感冒灵颗粒",1]]}`。全单最多三盒，规则模式支持单药，所有客户端使用同一个 `items` Goal，详见[多药取送设计](modules/fetch_mission.md)。
+云端与本地源码使用同一多药清单，例如 `{"fetch":[["酒精",2],["感冒灵颗粒",1]]}`。启用平台交付时整单最多 255 盒、每趟最多三盒，关闭时整单最多三盒，规则模式支持单药，所有客户端使用同一个 `items` Goal，详见[多药取送设计](modules/fetch_mission.md)。
 
 导航源码支持官方 isolated 容器和显式多进程两种方式；恢复时定位组与导航组并行 RESUME，并最终复用原 TF 条件，组内顺序与暂停顺序不变。当前现场配置使用显式多进程，并按阶段暂停/恢复导航组；容器插件加载问题见[导航与网页状态分析](reviews/导航与网页状态分析.md)，运行模式见[导航设计](modules/navigation.md)。盘点与数量、取送任务、平台交付及平台补货均在同一个 Manager 内执行，没有独立库存、交付或补货运行节点。文字核验的盘点/取药文字核验为独立旁路；补货在抓取前使用同一 OCR worker 进行药名确认。
 
@@ -146,7 +146,7 @@ YOLO 入口使用 KeepLast(1) 避免应用层图像积压；深度融合节点�
 
 ```mermaid
 stateDiagram-v2
-  [*] --> Prepare: 合并清单，每药选一层及计划，总计不超过 3 盒
+  [*] --> Prepare: 合并清单，每药选一层及计划，每趟不超过 3 盒
   Prepare --> ToShelf: 业务占用；ready 与导航恢复均完成
   ToShelf --> Settle: Nav2 真实成功
   Settle --> Lift: next=Lift
@@ -162,8 +162,9 @@ stateDiagram-v2
   Place --> ItemDone: 存放整链成功并结算
   Carry --> ItemDone: front 末盒手持并结算
   Grasp --> ItemDone: top 组合成功并结算
-  ItemDone --> Detect: 当前药未达计划，复原高度原进度续搜
-  ItemDone --> Collected: 当前药已达计划
+  ItemDone --> DeliveryGate: 本趟已满三盒
+  ItemDone --> Detect: 未满载且当前药未达计划，复原高度原进度续搜
+  ItemDone --> Collected: 未满载且当前药已达计划
   Detect --> EndObserve: 不足时右端深度定位
   EndObserve --> Align: 末端仍有候选
   EndObserve --> Collected: 无候选，保留实际装载布局
@@ -178,12 +179,13 @@ stateDiagram-v2
   state DeliveryGate <<choice>>
   DeliveryGate --> Deliver: 正常结束且有药且 delivery 启用
   DeliveryGate --> Return: delivery 禁用或未取到药
-  Deliver --> Return: 平台交付卸完、ready 并按配置后退
+  Deliver --> Prepare: 卸完三盒且有未完成项，退离后继续原任务
+  Deliver --> Return: 本趟交付卸完且无后续目标，ready 并按配置后退
   Return --> Finish: 真实返航完成
   Finish --> [*]: 正常空载 HOME 及 parked 完成；报告数量与载物
 ```
 
-图是概念步骤，不要求新增同名 `Phase` 枚举或通用执行器。`grasp.mode=front` 时复用 pick/exit 及非末盒独立 `PLACE_LEFT`/`PLACE_RIGHT`；`top` 时复用固件组合动作。所有盒共用整单所有权，每药只扫一个选中层；目的地按全单计划与已取数分配左、右、手，换药不重置。逐药/全单计数和当前层扣数一次，正常不足继续下一药；仅全部药项结束后交付一次。换药清旧锁、观测、边界和预算，同架局部回入口/换层，跨架恢复原导航。`EndObserve` 复用端点短函数，不启动盘点计数。失败或取消仍按原未决/姿态收尾，不沿正常箭头强制交付或返航。接口和验收范围见[取药规格](../spec/fetch.md)与[交付规格](../spec/delivery.md)。
+图是概念步骤，不要求新增同名 `Phase` 枚举或通用执行器。`grasp.mode=front` 时复用 pick/exit 及非末盒独立 `PLACE_LEFT`/`PLACE_RIGHT`；`top` 时复用固件组合动作。所有盒共用整单所有权，每药只扫一个选中层；按在车数量及全单进度分配左、右、手，趟内换药不重置。逐药/全单计数和当前层扣数一次，正常不足继续下一药；启用交付后每满三盒先送至窗口，清单结束时交付余盒。换药清旧锁、观测、边界和预算，同架局部回入口/换层，跨架恢复原导航。`EndObserve` 复用端点短函数，不启动盘点计数。失败或取消仍按原未决/姿态收尾，不沿正常箭头强制交付或返航。接口和验收范围见[取药规格](../spec/fetch.md)与[交付规格](../spec/delivery.md)。
 
 ### 4.1 平台交付内部交付链
 
@@ -201,7 +203,9 @@ flowchart TD
   IDLE --> NEXT
   NEXT -->|无| READY["恢复所选抓法 ready"]
   READY --> BACK["冻结当时车身后退目标 / 按 YAML 退距退出"]
-  BACK --> RET["恢复导航 / 返回原 return_point"]
+  BACK --> MORE{"本趟卸完三盒且仍有未完成项？"}
+  MORE -->|是| CONTINUE["保持业务占用 / Prepare 继续取药"]
+  MORE -->|否| RET["恢复导航 / 返回原 return_point"]
   RET --> END["完整 FetchDrug 结束 / 释放业务许可"]
 ```
 

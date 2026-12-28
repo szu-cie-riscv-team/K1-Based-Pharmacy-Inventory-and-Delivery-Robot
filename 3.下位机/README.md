@@ -1,18 +1,20 @@
 # 下位机交付说明
 
-本目录包含 K1Muse 药房机器人下位机的完整交付材料：STM32G474VCT6 固件源码、PC 调试与标定工具、接线与引脚说明。配套的设计、协议与标定文档位于 `../../0.开发文档/下位机/`。
+[仓库首页](../README.md) · [赛事佐证材料导航](../赛事佐证材料导航.md) · [实机演示时间轴](../6.演示视频/README.md)
+
+本目录包含 K1Muse 药房机器人下位机的完整交付材料：STM32G474VCT6 固件源码、PC 调试与标定工具、接线与引脚说明。配套的设计、协议与标定文档位于 [下位机开发文档](../0.开发文档/下位机/README.md)。
 
 ## 1. 目录结构
 
 | 路径 | 内容 |
 | --- | --- |
 | [EmbodiedAI_Robot/README.md](EmbodiedAI_Robot/README.md) | 固件工程说明：上电/复位与安全约束、构建烧录、PC 调试入口 |
-| `EmbodiedAI_Robot/Application/` | 应用层代码：`Task/` 实时任务、`Module/` 业务模型、`Device/` 设备抽象、`Driver/` 寄存器/HAL 驱动、`Algorithm/` PID 与 CRC8 |
-| `EmbodiedAI_Robot/Core/`、`Drivers/`、`Middlewares/` | CubeMX 生成的板级初始化、HAL 与 FreeRTOS/CMSIS（以 `EmbodiedAI_Robot.ioc` 为配置源） |
-| `EmbodiedAI_Robot/MDK-ARM/` | MDK-ARM（Arm Compiler 6）工程与启动/分散加载文件 |
-| `EmbodiedAI_Robot/Tools/` | PC 调试台 `arm_debug/`（含动作表导出与串口帧工具）、协议同步检查 `check_protocol_sync.py`、FreeRTOS AC6 端口修复脚本、升降标定辅助 |
+| [EmbodiedAI_Robot/Application/](EmbodiedAI_Robot/Application/) | 应用层代码：[Task/](EmbodiedAI_Robot/Application/Task/) 实时任务、[Module/](EmbodiedAI_Robot/Application/Module/) 业务模型、[Device/](EmbodiedAI_Robot/Application/Device/) 设备抽象、[Driver/](EmbodiedAI_Robot/Application/Driver/) 寄存器/HAL 驱动、[Algorithm/](EmbodiedAI_Robot/Application/Algorithm/) PID 与 CRC8 |
+| [EmbodiedAI_Robot/Core/](EmbodiedAI_Robot/Core/)、[Drivers/](EmbodiedAI_Robot/Drivers/)、[Middlewares/](EmbodiedAI_Robot/Middlewares/) | CubeMX 生成的板级初始化、HAL 与 FreeRTOS/CMSIS（以 `EmbodiedAI_Robot.ioc` 为配置源） |
+| [EmbodiedAI_Robot/MDK-ARM/](EmbodiedAI_Robot/MDK-ARM/) | MDK-ARM（Arm Compiler 6）工程与启动/分散加载文件 |
+| [EmbodiedAI_Robot/Tools/](EmbodiedAI_Robot/Tools/) | PC 调试台 [arm_debug/](EmbodiedAI_Robot/Tools/arm_debug/README.md)（含动作表导出与串口帧工具）、协议同步检查 [check_protocol_sync.py](EmbodiedAI_Robot/Tools/check_protocol_sync.py)、FreeRTOS AC6 端口修复脚本、升降标定辅助 |
 | [接线与引脚.md](接线与引脚.md) | STM32 引脚、电机驱动、编码器、升降三传感器、舵机总线、电源采样、OLED、串口与调试接口 |
-| `../../0.开发文档/下位机/README.md` | 设计文档、通信协议、标定参考、动作与验证记录 |
+| [下位机设计与规格](../0.开发文档/下位机/README.md) | 设计文档、通信协议、标定参考、动作与验证记录 |
 
 ## 2. 固件源码来源与版本
 
@@ -25,9 +27,9 @@
 
 ## 3. 构建与烧录
 
-开发环境为 Windows 加 MDK-ARM（Arm Compiler 6）与 STM32CubeMX。外设配置以 `EmbodiedAI_Robot/EmbodiedAI_Robot.ioc` 为准，`Core/`、`Drivers/`、`Middlewares/` 中的 CubeMX 管理区由生成工具维护。CubeMX 重新生成代码后若 FreeRTOS 端口被恢复为 AC5 语法，按 `EmbodiedAI_Robot/Tools/powershell_command.txt` 运行 `Tools/fix_freertos_ac6_port.ps1` 修复后重新编译。
+开发环境为 Windows 加 MDK-ARM（Arm Compiler 6）与 STM32CubeMX。外设配置以 `EmbodiedAI_Robot/EmbodiedAI_Robot.ioc` 为准，`Core/`、[Drivers/](EmbodiedAI_Robot/Drivers/)、[Middlewares/](EmbodiedAI_Robot/Middlewares/) 中的 CubeMX 管理区由生成工具维护。CubeMX 重新生成代码后若 FreeRTOS 端口被恢复为 AC5 语法，按 `EmbodiedAI_Robot/Tools/powershell_command.txt` 运行 `Tools/fix_freertos_ac6_port.ps1` 修复后重新编译。
 
-- 工程文件：`EmbodiedAI_Robot/MDK-ARM/EmbodiedAI_Robot.uvprojx`。
+- 工程文件：[EmbodiedAI_Robot.uvprojx](EmbodiedAI_Robot/MDK-ARM/EmbodiedAI_Robot.uvprojx)。
 - 构建产物（`.hex`/`.axf`/`.map`）不入库；烧录前确认机械臂、升降路径净空且急停可用。
 - **上电/复位自动回零**：BOR、PIN、SFT（含 J-Link 烧录后的软件复位）且无看门狗/低功耗/选项字节等异常标志时，固件读取六路舵机反馈并使能后自动 ARM HOME，到位后自动 LIFT 回零；其他复位或反馈异常时保持当前位置并报告 `HOME_REQUIRED`（`diag_code=11`）。串口重连本身不触发回零。详见 [通信协议 §8.3 与 §9](../0.开发文档/下位机/spec/protocol.md) 与 [Carry 联调说明](../0.开发文档/下位机/spec/arm_carry.md)。
 

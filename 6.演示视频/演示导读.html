@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>K1Muse · 实机演示导读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:#172c26;font:16px/1.6 "Microsoft YaHei",sans-serif}
+main{max-width:1500px;margin:auto;padding:clamp(16px,3vw,48px)}
+header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2.1vw,32px);line-height:1.35}
+h1 span{color:#14704f;margin-right:12px}
+h2{font-size:19px}
+nav a{color:#146445;font-size:14px;text-underline-offset:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,27%);gap:20px;align-items:start}
+video{display:block;width:100%;aspect-ratio:16/9;background:#10241e;border-radius:12px}
+article,aside{border:1px solid #d9e2db;background:white;border-radius:12px;padding:18px}
+article{margin-top:14px}
+article p{margin-top:6px}
+aside{padding:14px}
+button{cursor:pointer;font:inherit;color:inherit;border:0;background:transparent;border-radius:7px;padding:8px 10px}
+button:hover{background:#eef4ec}
+button:focus-visible{outline:3px solid #287950}
+button[aria-current=true]{background:#dff1db;color:#174e36;font-weight:bold}
+time{color:#126248;font:600 15px/1.4 Consolas,monospace}
+#chapters{max-height:min(61vh,44vw);overflow:auto;margin-top:8px}
+#chapters button{width:100%;display:flex;align-items:center;text-align:left;gap:14px;font-size:15px}
+#chapters h3{margin:12px 10px 4px;font-size:13px;color:#53695f;border-top:1px solid #e3e9e4;padding-top:10px}
+#chapters h3:first-child{margin-top:0;padding-top:0;border:0}
+#stills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#stills button{border:1px solid #bdd1c0;background:white;font-size:14px}
+#stills button:hover{background:#dff1db}
+.hint{color:#50655b;font-size:14px;margin-top:8px}
+#warning{padding:12px;background:#fff2d7;color:#6b4100;margin:8px 0}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#chapters{max-height:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span>K1Muse</span>药房盘点与取送机器人</h1>
+<nav aria-label="决赛文档">
+<a href="../0.开发文档/K1Muse_决赛方案书_V1.3.pdf#page=32" target="_blank" rel="noopener">方案书 · 第 32 页</a>
+<a href="../0.开发文档/K1Muse_决赛技术文档_V1.3.pdf#page=82" target="_blank" rel="noopener">技术文档 · 第 82–83 页</a>
+</nav>
+</header>
+<div class="layout">
+<section aria-label="实机视频">
+<video id="film" controls playsinline preload="metadata" aria-label="药房盘点与多盒取药机器人演示"></video>
+<p id="warning" role="alert" hidden>无法读取视频。请将本页和“K1Muse_药房盘点与取送机器人实机演示.mp4”放在同一目录，使用本地浏览器打开。也可在播放器中按章节时间定位。</p>
+<article>
+<div class="line"><time id="stamp"></time><h2 id="title"></h2></div>
+<p id="detail"></p>
+</article>
+<article>
+<h2>定格核对</h2>
+<p>只看 A 架第二层，盘点 3 盒，取走 2 盒后剩 1 盒，补回后恢复至 3 盒。窗口交付的第三盒来自 B 架第一层。</p>
+<div id="stills">
+<button data-at="202">03:22　盘点 3 盒</button>
+<button data-at="296">04:56　交付 2 + 1 盒</button>
+<button data-at="336">05:36　架上余 1 盒</button>
+<button data-at="365">06:05　补回至 3 盒</button>
+</div>
+<p class="hint">点击上方时间定格画面，按播放器的播放键继续。</p>
+</article>
+</section>
+<aside>
+<h2>章节播放 · 06:20</h2>
+<p class="hint">点击章节从该处播放。实机从 02:42 开始。</p>
+<div id="chapters"></div>
+</aside>
+</div>
+</main>
+<script>
+const chapters = [
+  [0,'项目与场景','片头为《药房盘点与多盒取药机器人》。先看多层药架和取药窗口的作业需求。','系统与端侧计算'],
+  [30,'双板分工与机构','K1 负责感知和任务编排。STM32 控制底盘、升降台与机械臂。00:44 观察各部件安装位置。'],
+  [51,'软件架构与动作复用','从软件分层图找到任务管理器，再看盘点、取药和补货如何复用动作。'],
+  [71,'计算资源调度','观察导航、视觉和语音模块随任务阶段切换，以及各自使用的 CPU 核。'],
+  [88,'视觉推理优化','01:54 的 17.97% 来自三轮纯推理合计 86.12 帧/s 与参考值 73.00 帧/s 的比较。'],
+  [119,'端侧语音与意图解析','02:09 的 0.371 是五条口令的平均实时因子。02:39 的 90.8% 与 96.4% 分别对应预填充和采样耗时降幅。'],
+  [162,'实景与三维仓库','对照现场的 A、B 两架与取药窗口，02:48 查看网页，02:56 看三维货架模型。','实机 · 盘点'],
+  [179,'发起盘点与逐层扫描','机器人接收盘点指令后驶向货架。看相机如何升降，再数 A 架第二层的绿色药盒。'],
+  [201,'网页回读库存','03:22 暂停看右上角库存行。A 架第二层有 3 盒感冒灵颗粒。'],
+  [203,'两种入口与患者药单','03:34 进入患者凭药单取药。系统核对药单号与手机尾号，匹配待取清单。','实机 · 跨架取药与交付'],
+  [223,'医生语音下单','03:46 看指令字幕。两盒感冒灵颗粒和一盒阿莫西林将由同一趟送到窗口。'],
+  [230,'A 架第二层取两盒','04:02 夹取第一盒并转存。04:16 再取一盒，放到另一侧托盘。架上还剩一盒。'],
+  [264,'B 架第一层取第三盒','相机下移寻找阿莫西林。两侧托盘已有药盒，第三盒由夹爪保持夹持。'],
+  [280,'窗口集中交付','先放下手中的红盒，腾出夹爪后再取放两侧的绿盒。04:56 台面共三盒，05:00 网页显示领取状态。'],
+  [302,'接收补药指令','本次补货从台面上的两盒感冒灵颗粒开始。观察机器人驶向取药窗口。','实机 · 回收补货'],
+  [316,'双托盘转存与复查','分别把两盒药存到两侧托盘，05:28 再次查看台面，确认没有剩余药盒。'],
+  [332,'返回 A 架并寻找空位','05:36 层内已有一盒。机器人在这盒药旁边选择连续空位。'],
+  [346,'逐盒上架','第一盒放稳后，机械臂转向另一侧托盘。06:00 把第二盒放到同一层。'],
+  [365,'复核数量与返航','A 架第二层恢复为三盒。取药台已经确认清空，本轮补货结束，机器人返回起点。'],
+  [371,'致谢','实机演示结束。方案书第 32 页列出本次任务的货位数量变化。']
+];
+const video = document.getElementById('film');
+const menu = document.getElementById('chapters');
+const clock = s => [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
+let active = -1;
+function show(t) {
+  const i = chapters.reduce((prev,c,k)=>c[0]<=t?k:prev,0);
+  if (i===active) return;
+  if (active>=0) buttons[active].removeAttribute('aria-current');
+  active = i;
+  const [at,title,description] = chapters[i];
+  document.getElementById('stamp').textContent = clock(at);
+  document.getElementById('title').textContent = title;
+  document.getElementById('detail').textContent = description;
+  const button = buttons[i];
+  button.setAttribute('aria-current','true');
+  if (menu.scrollHeight>menu.clientHeight) {
+    const y = button.getBoundingClientRect().top-menu.getBoundingClientRect().top;
+    if (y<0 || y+button.offsetHeight>menu.clientHeight)
+      menu.scrollTop += y-menu.clientHeight/2;
+  }
+}
+function jump(t,play) {
+  show(t);
+  if (video.error) return;
+  if (!play) video.pause();
+  video.currentTime = t;
+  if (play) video.play().catch(()=>{ /* 可用原生控件继续播放 */ });
+}
+const buttons = chapters.map(([at,title,description,group])=>{
+  if (group) {
+    const heading = document.createElement('h3');
+    heading.textContent = group;
+    menu.append(heading);
+  }
+  const button = document.createElement('button');
+  const stamp = document.createElement('time');
+  stamp.textContent = clock(at);
+  button.append(stamp,title);
+  button.onclick = ()=>jump(at,true);
+  menu.append(button);
+  return button;
+});
+document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.at),false));
+video.addEventListener('error',()=>document.getElementById('warning').hidden=false);
+video.addEventListener('timeupdate',()=>show(video.currentTime));
+video.addEventListener('seeked',()=>show(video.currentTime));
+video.src = 'K1Muse_药房盘点与取送机器人实机演示.mp4';
+show(0);
+</script>
+</body>
+</html>

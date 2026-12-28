@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | 盘点/取送统一启动与一次性准备 | [startup.md](startup.md) | [startup.md](../../spec/startup.md) | 统一入口组合、一次性准备顺序、READY 交接与失败保留现场；含货架放置测试启动分支。 | 修改演示入口、准备流程或 READY 判据 |
 | 建图、定位与统一导航 | [navigation.md](navigation.md) | [navigation.md](../../spec/navigation.md) | 可控新图原点、地图与点位绑定、定位上下文、Goal 与速度交接、全向规划及 Nav2 阶段启停。 | 修改地图、定位、导航控制或运行模式 |
-| 取送多药取送（1～3 盒） | [fetch_mission.md](fetch_mission.md) | [fetch.md](../../spec/fetch.md) | 多药清单、每药一层、同架局部换层与跨架导航、整单槽位分配、逐药扣数与一次交付。 | 修改取药流程或整理取送链路说明 |
+| 多药取送（单趟 1～3 盒） | [fetch_mission.md](fetch_mission.md) | [fetch.md](../../spec/fetch.md) | 多药清单、每药一层、同架局部换层与跨架导航、逐趟槽位分配、逐药扣数与分趟交付。 | 修改取药流程或整理取送链路说明 |
 | 平台交付平台定位与交付 | [platform_delivery.md](platform_delivery.md) | [delivery.md](../../spec/delivery.md) | LandingPlatform 导航、ArUco 动态升降与底盘对齐、静止三点顶放、任务接续、结算与返航。 | 实现自动交付或评估新增开销 |
 | 平台回收与补货 | [platform_restock.md](platform_restock.md) | [platform_restock.md](../../spec/platform_restock.md) | 三盒一批循环回收、台面识别与余量观察、托盘转存、货架选位与正放、满架退回、OCR 药名确认。 | 标定与验收补货，或调整货架放置逻辑 |
 | 任务编排与抓取 | [task_grasp.md](task_grasp.md) | [grasp.md](../../spec/grasp.md) | 业务阶段与 `Active` 所有权、深度 XY 调位、最近 IK 选高、front/top 抓法、单执行器与异常收尾。 | 修改取药、抓取或动作流程 |

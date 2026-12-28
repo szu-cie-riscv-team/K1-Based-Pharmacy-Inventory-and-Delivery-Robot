@@ -7,7 +7,7 @@
 | 路径 | 类型 | 内容 |
 | --- | --- | --- |
 | `action/NavigateToTask.action` | Action | 按命名点位或地图位姿导航 |
-| `action/FetchDrug.action` | Action | 多药取送任务（总计最多 3 盒） |
+| `action/FetchDrug.action` | Action | 多药取送任务（每趟最多 3 盒） |
 | `action/SurveyWarehouse.action` | Action | 整仓或指定药品盘点 |
 | `action/ArmCommand.action` | Action | 机械臂单步/组合动作 |
 | `action/LiftCommand.action` | Action | 升降回零与定高 |
@@ -29,7 +29,7 @@
 
 ### FetchDrug
 
-- Goal：`FetchItem[] items`，每条含规范药名 `drug_name` 与数量 `quantity`；同一单每种药选择一个架层，整单总计最多 3 盒。
+- Goal：`FetchItem[] items`，每条含规范药名 `drug_name` 与数量 `quantity`；同一单每种药选择一个架层，启用平台交付时整单 1～255 盒，每趟最多 3 盒，关闭时整单最多 3 盒。
 - Result：`message`、请求/计划/已取/已交付数量及 `FetchItemResult[] items`；终态以 Action 状态为准。
 - Feedback：当前阶段 `stage`、药名、货架/层、计划/已取/已交付数量。
 

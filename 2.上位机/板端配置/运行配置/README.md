@@ -20,7 +20,7 @@
 
 ## 路径约定
 
-- 本目录 YAML 中模型与地图使用相对于仓库根目录的路径，例如 `config/models/vision/med4/k1_320.q.onnx`、`config/models/ocr/...`、`config/models/kws/...`、`config/models/vad/silero/`、`config/models/asr/sensevoice/`、`config/models/llm/Qwen3-0.6B-Q4_0.gguf`、`config/maps`。
-- 板端实际运行时，配置文件位于 `/home/bianbu/k1muse_config/`，模型位于 `/home/bianbu/.cache/models/...`（以现场为准），地图位于 `/home/bianbu/maps/`；配套启动脚本见 `../系统配置/scripts/start_robot.sh`。
+- 本目录 YAML 中模型与地图使用相对于 [上位机源码根目录](../../源码文件/README.md)的路径，例如 `config/models/vision/med4/k1_320.q.onnx`、`config/models/ocr/...`、`config/models/kws/...`、`config/models/vad/silero/`、`config/models/asr/sensevoice/`、`config/models/llm/Qwen3-0.6B-Q4_0.gguf`、`config/maps`。
+- [板端配置脚本](../../../4.开发工具/交叉编译/board/02_configure_board.sh) 默认将此处的 YAML 和地图分别复制到 `$HOME/k1muse_config` 和 `$HOME/maps`。[启动脚本](../系统配置/scripts/start_robot.sh) 从上位机源码根目录解析 `config/models/...`。网页的 `maps_directory` 需与任务使用的仓库文件目录一致，见 [部署核对步骤](../../../部署指南.md#部署后核对配置目录)。
 - 仓库与 `start_robot.sh`、`02_configure_board.sh` 统一使用 `pharmacy.*` 文件名（内容与 `map_id=c9ec58cfa976...` 保持一致）；若沿用旧板端的 `test2.*` 文件名，请按现场同步改名或在启动脚本中修改 `warehouse_config_file`。
 - 现场运行产生的 `prescriptions.json`、`*.inventory.json` 等状态/测试数据未包含在本目录；`cloud_api.yaml` 中的 API 口令已清空，需在部署时自行填写。
