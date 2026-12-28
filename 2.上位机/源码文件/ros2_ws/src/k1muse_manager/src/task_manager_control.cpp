@@ -72,7 +72,7 @@ Json TaskManagerNode::inspect() const
     const auto & t = *active_;
     if(t.is_fetch) {r["requested_quantity"]=t.requested_quantity;r["planned_quantity"]=t.planned_quantity;r["fetched_quantity"]=t.fetched_quantity;}
     r["phase"] = phase_name(t.phase); r["step_id"] = t.step_id;
-    const char * pending_names[]={"none","service","navigation","arm","lift","arm_status","lift_status","local"};
+    const char * pending_names[]={"none","service","navigation","arm_ready","arm","lift","arm_status","lift_status","local"};
     r["pending"] = pending_names[static_cast<size_t>(t.pending)]; r["cancel_requested"] = t.cancel;
     r["pause_requested"] = t.pause_requested; r["blocked"] = t.blocked; r["error"] = t.error;
     r["shelf_id"] = t.target.shelf_id; r["layer"] = t.target.layer; r["drug"] = t.drug; r["search_offset_m"] = t.search_offset;
