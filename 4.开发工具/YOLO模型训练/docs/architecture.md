@@ -87,5 +87,5 @@ setup_env → check_env → download_assets → prepare_data → train → expor
 ## 6. 边界与已知限制
 
 - 量化工具为官方 XSlim 2.1.2；fast 的量化配方是对公开 `spacemit-demo` 示例的映射，不是与旧 Xquant 2.0.1 的二进制等价复现。
-- 现有 riscv ROS 解码器返回固定 80 类；部署 N 类模型需同步修改引擎 shape 校验、标签与后处理循环。
+- 上位机常规 ros 解码器已支持 `yolov8_dfl_9outputs` 九输出的 N 类（按 `labels.txt` 数量校验，随仓 med4 为 4 类），但只接受 320 或 416 方形输入；其他尺寸或 `yolov8_raw_1x84xn`（固定 80 类）需部署前另行适配。
 - 训练/量化在 x86_64 主机完成，K1 仅作为推理部署目标；主机 smoke 通过不等于 K1 实机性能或识别精度验收。

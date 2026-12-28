@@ -8,6 +8,7 @@ K1Muse 是一台面向药房场景的自主移动机器人：上位机运行于�
 
 | 目录 | 内容 | 入口 |
 | --- | --- | --- |
+| [部署指南](部署指南.md) | 从零复刻的完整分步操作：物料与接线、下位机固件、板端脚本、WSL 交叉编译、运行验收、标定与 YOLO 重训 | [部署指南](部署指南.md) |
 | `0.开发文档/` | 系统设计（Design）与实现契约（Spec）：上位机 17 篇模块设计 + 23 篇 Spec + 15 篇专题分析；下位机 5 篇模块设计 + 协议/标定/调试台规范 | [上位机](0.开发文档/上位机/README.md) · [下位机](0.开发文档/下位机/README.md) |
 | `1.机械结构/` | 机械几何参数汇总与原始资料、三块自研板原理图/PCB/Gerber、部件实物照片 | [README](1.机械结构/README.md) |
 | `2.上位机/` | K1 板端软件：7 个 ROS 2 包源码、TypeScript + Vite 网页前端、脱敏运行配置与地图、4 类药盒视觉模型；板端设备树、udev/systemd、运行配置等系统资料 | [README](2.上位机/README.md) |
@@ -26,14 +27,16 @@ K1Muse 是一台面向药房场景的自主移动机器人：上位机运行于�
 | 上位机二次开发 | [上位机源码说明](2.上位机/源码文件/README.md) → 对应 Spec → 包内 README（`2.上位机/源码文件/ros2_ws/src/k1muse_*/README.md`） |
 | 固件二次开发与调试 | [固件工程说明](3.下位机/EmbodiedAI_Robot/README.md) → [机械臂/升降设计](0.开发文档/下位机/design/modules/arm.md) → [PC 调试台使用说明](0.开发文档/下位机/spec/arm_debug_workbench.md) |
 | 硬件与接线 | [机械结构说明](1.机械结构/README.md) → [下位机接线与引脚](3.下位机/接线与引脚.md) → [上位机板端接线与引脚](2.上位机/板端配置/接线与引脚.md) |
-| 板端部署与交叉编译 | [交叉编译工具说明](4.开发工具/交叉编译/README.md) → [验证与已知限制](4.开发工具/交叉编译/docs/验证与已知限制.md) |
+| 从零复刻与部署 | [部署指南](部署指南.md) → [交叉编译工具说明](4.开发工具/交叉编译/README.md) → [验证与已知限制](4.开发工具/交叉编译/docs/验证与已知限制.md) |
 
 ## 从零复刻路线
+
+完整的分步命令、脚本参数、常见问题与验收清单见 [部署指南](部署指南.md)；下面是要点速览。
 
 1. **机械与电子**：按 `1.机械结构/硬件/` 的三份原理图/PCB/Gerber 打样三块板并焊接；按两份《接线与引脚.md》完成板间、传感器、舵机与电源接线；机械本体几何、坐标系与安装位见 [机械几何参数汇总](1.机械结构/机械/机器人几何参数汇总.md)。机械 BOM、CAD 与实测尺寸的缺口见 [1.机械结构/README.md](1.机械结构/README.md)。
 2. **下位机固件**：用 Keil MDK-ARM（Arm Compiler 6）打开 `3.下位机/EmbodiedAI_Robot/MDK-ARM/EmbodiedAI_Robot.uvprojx`，外设配置以 `EmbodiedAI_Robot.ioc` 为准；编译后经 SWD 烧录。烧录、复位前必须确认空夹、回程与升降路径净空、急停可用——固件在 BOR/PIN/SFT 复位下会自动 ARM HOME 并向 LIFT 寻零，具体判据见 [固件 README](3.下位机/EmbodiedAI_Robot/README.md) 第 1 节。
 3. **K1 板端系统与依赖**：在 MUSE Pi Pro（Bianbu 2.3.5 / 6.6.63 / ROS 2 Humble）上准备本仓库，依次执行 `4.开发工具/交叉编译/board/01_install_board_deps.sh`（apt 依赖、ORT/EP/AI SDK/sherpa/librealsense/robot_localization/llama.cpp、前端、官方模型）、`02_configure_board.sh`（DTB、udev、systemd、蓝牙 SPP、运行配置与 `start_robot.sh`）、`03_export_sysroot.sh`（导出交叉编译 sysroot）。各脚本支持 `--check`/`--dry-run`，首次执行前请阅读 [交叉编译 README](4.开发工具/交叉编译/README.md) 与其中的已知限制。
-4. **WSL 交叉编译**：在 Ubuntu 22.04 WSL 中执行 `4.开发工具/交叉编译/wsl/setup_cross_env.sh --sysroot-tar <导出归档>` 准备工具链、sysroot 与 `k1 build`；运行 `~/k1-cross/bin/build_k1.sh`（等价 `k1 build`）同步源码与 `extra_ros2` 缺失第三方包，产出 `k1_install.zip`；将 ZIP 拷到板端解压到安装前缀（如 `~/k1_install`）。也可用 `board/build_on_board.sh` 在板端原生编译。
+4. **WSL 交叉编译**：在 Ubuntu 22.04 WSL 中执行 `4.开发工具/交叉编译/wsl/setup_cross_env.sh --sysroot-tar <导出归档>` 准备工具链、sysroot 与 `k1 build`；运行 `~/k1-cross/bin/build_k1.sh`（等价 `k1 build`）同步源码与 `extra_ros2` 缺失第三方包，产出 `k1_install.zip`；将 ZIP 拷到板端解压到 `$HOME`（得到 `~/k1_install`），或解压到暂存目录后把其中的 `k1_install/` 替换安装前缀。也可用 `board/build_on_board.sh` 在板端原生编译。
 5. **运行**：板端运行 `~/start_robot.sh`（由 `02_configure_board.sh` 按实际路径生成；默认启用 OCR 与 `start_at_origin_empty:=true`，也可用 `--fetch-config` 指定 `fetch.yaml`/`fetch-restock.yaml`）。启动前机器人必须位于地图建图起点、保持保存的初始朝向、空夹爪且左右载物台为空。网页操作台默认端口 8080，Foxglove WebSocket 默认 8765。
 6. **配置与模型**：运行配置位于 `2.上位机/源码文件/config/`（`fetch.yaml`、`fetch-restock.yaml`、`survey.yaml`、`yolo.yaml`、`ocr.yaml`、`voice_*.yaml`、`web.yaml`、`maps/` 等）。自训练 4 类药盒模型随仓库提供（`config/models/vision/med4/`）；OCR/KWS/VAD/ASR/LLM 模型按 `config/models/<目录>/README.md` 下载。云端意图需在 `config/cloud_api.yaml` 填写 `api_key`（默认留空）。`4.开发工具/交叉编译/board/01_install_board_deps.sh` 会按固定清单与 SHA-256 自动下载并校验这些模型。
 7. **标定与验收**：建图/定位、ArUco 标记、抓取工作空间、升降标定与动作表分别见 [上位机 Spec](0.开发文档/上位机/spec/README.md) 与 [下位机 Spec](0.开发文档/下位机/spec/README.md)。检测模型重训与量化见 [YOLO 模型训练工具](4.开发工具/YOLO模型训练/README.md)。

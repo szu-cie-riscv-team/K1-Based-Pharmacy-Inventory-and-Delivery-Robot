@@ -96,7 +96,8 @@ bash setup_cross_env.sh --sysroot-tar /mnt/c/path/<name>.tar.zst
 ```bash
 unzip -t k1_install.zip
 mkdir -p "$HOME/k1-staging" && unzip k1_install.zip -d "$HOME/k1-staging"
-# 按现场情况把 k1-staging 作为新的安装前缀；保留旧 k1_install 便于回退
+# ZIP 内顶层目录为 k1_install/，解压后安装前缀是 $HOME/k1-staging/k1_install
+# 可将其作为新的安装前缀（K1_INSTALL_PREFIX=...），或替换默认 $HOME/k1_install 并保留旧目录便于回退
 ```
 
 随后运行 `$HOME/start_robot.sh` 前，确认机器人在建图起点、初始朝向、空夹爪且载物台为空。
