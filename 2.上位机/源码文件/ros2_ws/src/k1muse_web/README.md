@@ -23,7 +23,7 @@
 
 | 参数 | 默认/说明 |
 | --- | --- |
-| `maps_directory` | 地图目录（本仓库 `config/maps`，相对仓库根） |
+| `maps_directory` | 整机启动时取仓库 JSON 所在目录。独立启动时默认使用 `web.yaml` 的 `config/maps`，相对上位机源码根目录 |
 | `serial_device` / `laser_device` | 串口/雷达设备名（launch 透传硬件别名） |
 | `use_ekf` | 是否使用 EKF 里程计模式 |
 | `navigation_use_composition` | Nav2 是否使用隔离容器（配置文件默认 `false`，launch 默认 `true`） |
@@ -90,9 +90,10 @@
 # 独立网页服务
 ros2 launch k1muse_web web.launch.py config_dir:=config http_port:=8080
 
-# 统一盘点/取送启动（需要提供 fetch/warehouse 配置）
+# 从 2.上位机/源码文件 目录启动盘点与取送
 ros2 launch k1muse_web robot.launch.py \
   config_dir:=config fetch_config_file:=config/fetch.yaml \
+  survey_config_file:=config/survey.yaml \
   warehouse_config_file:=config/maps/pharmacy.c9ec58cfa976.warehouse.json \
   enable_voice:=true enable_ocr:=true ocr_params:=config/ocr.yaml \
   start_at_origin_empty:=true

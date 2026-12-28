@@ -1,6 +1,6 @@
 # K1Muse 上位机开发文档
 
-本文档面向竞赛评审与工程评审，说明 K1Muse 药房机器人上位机系统的总体设计、模块职责、关键实现契约与验证边界。文档目录自成体系，不依赖外部文档或现场记录；文中源码路径与配置路径均相对仓库根目录。
+本文档面向竞赛评审与工程评审，说明 K1Muse 药房机器人上位机系统的总体设计、模块职责、关键实现契约与验证边界。文档目录自成体系，不依赖外部文档或现场记录；文中源码路径与配置路径均相对上位机源码根目录（`2.上位机/源码文件/`）。
 
 ## 1. 系统简介
 
@@ -95,7 +95,7 @@ K1Muse 运行于进迭时空 K1（MUSE Pi Pro）、ROS 2 Humble 与 STM32 构成
 
 `config/cloud_api.yaml` 的 `api_key` 默认留空，需在部署时填写或通过网页“意图识别模式”配置保存；`config/voice_intent.yaml` 默认启动模式为 `rules`，可切换为 `cloud` 或 `local`。`config/fetch-restock.yaml` 在 `restock` 段启用补货；补货启用 OCR 核验时需同时启用 `enable_ocr` 并提供 `config/ocr.yaml`。
 
-源码路径在文档中以行内代码给出，均相对仓库根目录，例如 `ros2_ws/src/k1muse_manager/`、`ros2_ws/src/k1muse_perception/`、`ros2_ws/src/k1muse_voice/`、`ros2_ws/src/k1muse_web/`、`ros2_ws/src/k1muse_bringup/`、`ros2_ws/src/k1muse_communication/`、`ros2_ws/src/k1muse_interfaces/`与 `apps/k1muse_web/`。本次交付的源码目录收录 7 个自研 ROS 2 包与前端源码；文档中提及的 Nav2、SLAM、RealSense、LD06、IMU 等上游依赖源码属于外部依赖，不随本目录重复收录。
+源码路径在文档中以行内代码给出，均相对上位机源码根目录（`2.上位机/源码文件/`），例如 `ros2_ws/src/k1muse_manager/`、`ros2_ws/src/k1muse_perception/`、`ros2_ws/src/k1muse_voice/`、`ros2_ws/src/k1muse_web/`、`ros2_ws/src/k1muse_bringup/`、`ros2_ws/src/k1muse_communication/`、`ros2_ws/src/k1muse_interfaces/`与 `apps/k1muse_web/`。本次交付的源码目录收录 7 个自研 ROS 2 包与前端源码；文档中提及的 Nav2、SLAM、RealSense、LD06、IMU 等上游依赖源码属于外部依赖，不随本目录重复收录。
 
 ## 7. 能力与验证状态
 
@@ -110,7 +110,7 @@ K1Muse 运行于进迭时空 K1（MUSE Pi Pro）、ROS 2 Humble 与 STM32 构成
 - 标题层级清晰，正文开头说明概述与范围，之后按目标、原理、流程、取舍与边界组织。
 - 验证状态以独立小节或表格中性表述，区分“设计候选”“源码已接入”“主机验证通过”“实机验证通过”“待验证/已知差距”。
 - 系统架构图使用实线表示当前源码的数据或控制关系，虚线表示可选、按需或一次性关系；图中阶段为概念步骤，不要求与代码中的枚举一一同名。
-- 源码路径使用行内代码，配置路径相对仓库根目录；文档不包含现场凭据、个人数据或板端绝对路径。
+- 源码路径使用行内代码，配置路径相对上位机源码根目录（`2.上位机/源码文件/`）；文档不包含现场凭据、个人数据或板端绝对路径。
 - 链接仅指向本交付目录内已存在的设计或规格文档。
 
 ## 9. 常用缩写

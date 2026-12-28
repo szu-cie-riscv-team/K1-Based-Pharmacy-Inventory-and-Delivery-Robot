@@ -110,7 +110,7 @@ Nav2 的 controller/behavior 输出 `/cmd_vel_nav`，`velocity_smoother` 输出 
 | 架/层目标 | 货架局部坐标 → 统一布局 → map；A 标记是机器人观察位与朝向，由相机偏置和距离解算锚定，不直接当作货架原点；其他架基于同一变换。补货从同一仓库版本读取架层药名、层高、码位与观察位。 |
 | 感知观测 | 保留源图 header、ID 和类别；深度融合节点按时间匹配深度，目标坐标转换节点转换到 `arm_base`。optical 坐标的 Z 前/X 右与底盘 X 前/Y 左不能混用。 |
 | 机械与运行配置 | `config/fetch.yaml` 为取送任务配置，`config/fetch-restock.yaml` 在 `restock` 段启用补货；安装模板默认禁用/未标定，不替代现场配置。机械 profile 支持有限 reload；仓库、启动几何与模式字段需要重启生效。 |
-| 模型与语音 | 模型、SDK、标签与提示词分别配置；CLI 后端覆盖本次运行并优先于保存模式，不改写持久值，状态报告实际模式与回退。模型路径统一相对仓库根目录，如视觉 `config/models/vision/med4/k1_320.q.onnx`、OCR `config/models/ocr/...`、KWS `config/models/kws/...`、VAD `config/models/vad/silero/`、ASR `config/models/asr/sensevoice/...`、本地 LLM `config/models/llm/Qwen3-0.6B-Q4_0.gguf`。 |
+| 模型与语音 | 模型、SDK、标签与提示词分别配置；CLI 后端覆盖本次运行并优先于保存模式，不改写持久值，状态报告实际模式与回退。模型路径统一相对上位机源码根目录（`2.上位机/源码文件/`），如视觉 `config/models/vision/med4/k1_320.q.onnx`、OCR `config/models/ocr/...`、KWS `config/models/kws/...`、VAD `config/models/vad/silero/`、ASR `config/models/asr/sensevoice/...`、本地 LLM `config/models/llm/Qwen3-0.6B-Q4_0.gguf`。 |
 | 药品知识目录 | 全局规范名与别名由网页编辑；Manager 启动读取一次，并沿原首次准备/重建流程把同一快照交给 voice，规则、本地与云端后端共用。目录不增加问答意图或库存门槛；OCR 关键词同时用于补货药名确认与旁路诊断。真实新增药名的语音链路待验证。见[药品目录设计](modules/drug_catalog.md)与[目录规格](../spec/drug_catalog.md)。 |
 | 网页配置独立保存 | 网页已有静态配置由文件助手维护，消费者启动直接读取同一路径；文件编辑不要求语音、Manager 或 Nav2 运行，检查与业务操作仍调用原节点。地图关联文件及库存保留原路径；库存在线由 Manager 维护，离线 web 助手持同一文件锁读改，升级保留现场目录；不新增配置节点、启动复制或热更新。基础解耦已实测，离线库存与文件机械预览已接入源码、待构建部署。见[网页配置设计](modules/web_configuration.md)。 |
 | 里程计与 TF | 导航 TF 树与升降平台刚体树分离。camera 与 `arm_base` 相对平台的安装关系由目标坐标转换节点/驱动发布；`base_link` 到 `lift_stage_link` 的动态 TF 尚未实现，Manager 使用层高/升降反馈及独立标定几何完成当前业务。原始模式由 `chassis_odometry` 发布 `/odom` 及 `odom→base_link`；可选 EKF 模式改为原始 `/odom/raw` 并关闭其 TF，由单个 `ekf_node` 融合 USB IMU 角速度后发布 `/odom` 和 TF，默认关闭，融合精度与性能未标记通过。 |
@@ -144,4 +144,4 @@ Nav2 的 controller/behavior 输出 `/cmd_vel_nav`，`velocity_smoother` 输出 
 - **补货验证范围**：平台补货的台面正抓、左托盘转存、货架前沿标定与单帧深度选位已实现；台面正抓及左托盘转存已通过实车验证。四类标签映射与观察位静态加载通过，四层正放、跨批循环与满架退回按补货规格中的验收项执行。补货 OCR 药名确认已接入源码，其验证边界按补货与 OCR 规格执行；回退行为为保留 YOLO 标签或配置覆写。
 - **语音验证范围**：云端与本地 LLM 均已支持取药、盘点与补货意图，云端/本地 LLM 提示词与本地 LLM 意图语法已更新；规则模式支持单药取药、盘点与固定口令。本地 LLM 多药取送与补货的真实语音整机验收范围按语音规格执行。
 - **部分验证项**：网页配置独立保存的基础解耦已实测，板端配置文件切换与读回通过，运行增量待验证；网页人工恢复源码已接入，独立实物验证待执行；Nav2 isolated 容器在板端存在加载失败记录，现场使用显式多进程，阶段暂停/恢复与降载收益按导航规格验证；可选 EKF 默认关闭，融合精度与性能未标记通过；本地 LLM 的时延与核分配差距按生命周期与语音规格记录。
-- **边界说明**：控制与故障覆盖按专题分析逐项记录，业务完成不代表全部异常分支已测试；`base_link` 到 `lift_stage_link` 的动态 TF 尚未实现，当前任务目标由标定几何和升降反馈计算；配置路径与源码路径均相对仓库根目录，文档不包含现场凭据或板端绝对路径。
+- **边界说明**：控制与故障覆盖按专题分析逐项记录，业务完成不代表全部异常分支已测试；`base_link` 到 `lift_stage_link` 的动态 TF 尚未实现，当前任务目标由标定几何和升降反馈计算；配置路径与源码路径均相对上位机源码根目录（`2.上位机/源码文件/`），文档不包含现场凭据或板端绝对路径。

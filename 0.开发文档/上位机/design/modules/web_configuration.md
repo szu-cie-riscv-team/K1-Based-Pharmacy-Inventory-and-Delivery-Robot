@@ -21,7 +21,7 @@
 
 ## 3. 路径、默认值与升级
 
-`web.launch`、`robot.launch` 和 `ai.launch` 提供统一 `config_dir`，默认值为相对仓库根目录的 `config`；从仓库根目录执行启动，或向 launch 传入绝对路径。该目录按原格式存放运行配置与资源：
+`web.launch`、`robot.launch` 和 `ai.launch` 提供统一 `config_dir`，默认值为相对上位机源码根目录（`2.上位机/源码文件/`）的 `config`；启动前切换到上位机源码根目录，或为配置文件和资源指定绝对路径。该目录按原格式存放运行配置与资源：
 
 ```text
 config/
@@ -47,12 +47,12 @@ config/
   models/
 ```
 
-其中 `config/web.yaml` 的 `maps_directory` 为 `config/maps`。模型和资源路径均相对仓库根目录：YOLO 模型为 `config/models/vision/med4/k1_320.q.onnx`，OCR 模型为 `config/models/ocr/PP-OCRv6_tiny_det_640x640.fp16.onnx`、`config/models/ocr/PP-OCRv6_tiny_rec_48x320.dynq.onnx` 及字典 `config/models/ocr/ppocrv6_tiny_dict.txt`，唤醒模型位于 `config/models/kws/wenetspeech-3.3m/`，VAD 位于 `config/models/vad/silero/`，ASR 位于 `config/models/asr/sensevoice/`，本地意图模型为 `config/models/llm/Qwen3-0.6B-Q4_0.gguf`。
+其中 `config/web.yaml` 的 `maps_directory` 为 `config/maps`。模型和资源路径均相对上位机源码根目录（`2.上位机/源码文件/`）：YOLO 模型为 `config/models/vision/med4/k1_320.q.onnx`，OCR 模型为 `config/models/ocr/PP-OCRv6_tiny_det_640x640.fp16.onnx`、`config/models/ocr/PP-OCRv6_tiny_rec_48x320.dynq.onnx` 及字典 `config/models/ocr/ppocrv6_tiny_dict.txt`，唤醒模型位于 `config/models/kws/wenetspeech-3.3m/`，VAD 位于 `config/models/vad/silero/`，ASR 位于 `config/models/asr/sensevoice/`，本地意图模型为 `config/models/llm/Qwen3-0.6B-Q4_0.gguf`。
 
 - `voice_config_dir` 与 `drug_catalog_file` 保留显式覆盖能力；未显式指定时分别从 `config_dir` 派生目录及 `drug_catalog.yaml`。统一入口先解析有效路径，再把同一语音目录传给 web 与 voice、同一目录文件传给 web 与 Manager；独立 web 或 ai 入口使用相同默认值，自定义时显式传入同一组路径。兼容入口 `voice_command.launch` 也支持 `config_dir`、`voice_config_dir` 及原单文件覆盖。各消费者直接读取文件，不依赖 web 节点在线。
 - `web_config` 与 `config` 仍表示 web、Foxglove 的 ROS 参数文件；`voice_input_params`、`voice_command_params` 及相机、任务、标定参数仍沿原入口传递，不把它们与普通配置 YAML 合并成一个 `web.yaml`。统一入口将 fetch、survey、web、相机、麦克风及 YOLO、depth、TF、CV、补货与 OCR 配置集中到该目录，并逐项传递原参数路径；缺省时仍可使用功能包内路径。`config_dir` 派生语音目录、药品目录及网页的 `web.yaml`、`fetch.yaml`。
 - 独立 `web.launch` 未显式指定 `config` 时优先读取 `config_dir/web.yaml`，文件不存在才使用安装模板；显式 `config` 优先，已有损坏文件直接报错。`robot.launch` 的 `web_config` 遵循同一规则；其 `fetch_config_file` 原样传给 web 与 Manager，网页不自行改用另一份几何文件，启动前不复制配置。其余相机、推理、survey 参数仍由各自入口显式传递。云端模式使用 `voice_backend=config` 与 `voice_intent.yaml` 中的 `startup_mode=cloud`。
-- 地图、标点和与 `map_id` 绑定的仓库 JSON 继续位于原 `maps_directory`（`config/maps`），库存继续沿原数量存储路径，不改变位置和格式。
+- 地图、标点和与 `map_id` 绑定的仓库 JSON 共用 `maps_directory`（整机启动时取仓库 JSON 所在目录），库存继续沿原数量存储路径，不改变位置和格式。
 - 安装包只提供默认模板。缺少现场文件时只读对应功能包的 `.default.yaml`，不在读取或节点启动时抢写；首次明确保存才创建目录和现场文件。显式旧目录中已有同名 `.default` 时仍可读取，默认外部目录没有模板时从安装包查找。已有损坏文件报告配置错误，不静默用默认值覆盖。语音原有的 `load_or_create` 已替换为只读 `load_config`，字段解析与保存逻辑由同一轻量库复用。
 - 首次部署或升级时，由操作者一次性将正在使用的五份语音文件和药品目录放入统一配置目录，或继续显式指定原目录路径；已有新目录内容不被旧安装覆盖。后续升级不将运行文件复制回安装目录。系统保留 API 密钥、自定义提示词和已验证数值，不新增自动目录扫描、文件转换服务或配置备份数据库。
 

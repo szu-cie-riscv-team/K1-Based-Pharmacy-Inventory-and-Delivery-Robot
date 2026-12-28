@@ -7,7 +7,7 @@ yolo_detector:
     detections_topic: /k1muse/perception/yolo/detections
     perception_detections_topic: /k1muse/perception/detections
     use_tracker: true
-    # Optional ByteTrack: thresholds use the existing >=0.2 detector candidates.
+    # ByteTrack receives candidates that pass confidence_threshold (0.10).
     tracker.track_threshold: 0.1
     tracker.new_track_threshold: 0.1
     tracker.match_threshold: 0.8

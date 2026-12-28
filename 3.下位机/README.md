@@ -31,7 +31,7 @@
 
 - 工程文件：[EmbodiedAI_Robot.uvprojx](EmbodiedAI_Robot/MDK-ARM/EmbodiedAI_Robot.uvprojx)。
 - 构建产物（`.hex`/`.axf`/`.map`）不入库；烧录前确认机械臂、升降路径净空且急停可用。
-- **上电/复位自动回零**：BOR、PIN、SFT（含 J-Link 烧录后的软件复位）且无看门狗/低功耗/选项字节等异常标志时，固件读取六路舵机反馈并使能后自动 ARM HOME，到位后自动 LIFT 回零；其他复位或反馈异常时保持当前位置并报告 `HOME_REQUIRED`（`diag_code=11`）。串口重连本身不触发回零。详见 [通信协议 §8.3 与 §9](../0.开发文档/下位机/spec/protocol.md) 与 [Carry 联调说明](../0.开发文档/下位机/spec/arm_carry.md)。
+- **上电/复位自动回零**：BOR、PIN、SFT（含 J-Link 烧录后的软件复位）且无看门狗/低功耗/选项字节等异常标志时，固件读取六路舵机反馈并使能后自动 ARM HOME，到位后自动 LIFT 回零；其他复位在反馈正常、无其他优先诊断且仍需回零时报告 `HOME_REQUIRED`（`diag_code=11`），等待显式 HOME。舵机故障、总线超时等优先报告对应诊断。串口重连本身不触发回零。详见 [通信协议 §8.3 与 §9](../0.开发文档/下位机/spec/protocol.md) 与 [Carry 联调说明](../0.开发文档/下位机/spec/arm_carry.md)。
 
 ## 4. PC 调试与标定工具
 

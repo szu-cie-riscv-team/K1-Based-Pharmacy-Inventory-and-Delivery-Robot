@@ -114,7 +114,7 @@ schema 1 仅可作为网页编辑草稿读取：原单码位置转换为 `left`�
 | 抓法模式 | 启动 YAML `grasp.mode` 为 `front` 或 `top`；运行中覆盖层内旧字段，修改后重启 |
 | 补货架层 | `restock.layers[].front_edge_y_m` 等现场字段由补货 YAML 提供，与仓库层身份联合校验 |
 
-地图目录由 `config/web.yaml` 的 `maps_directory` 指定，示例为 `config/maps`；仓库文件、点位文件和地图 YAML 位于同一目录。具体文件格式和路径约束分别见[启动规范](startup.md)、[导航规范](navigation.md)和[平台回收补货规范](platform_restock.md)。
+整机启动时网页使用 `warehouse_config_file` 所在目录，独立启动时默认读取 `config/web.yaml` 的 `maps_directory`；仓库文件、点位文件和地图 YAML 位于同一目录。具体文件格式和路径约束分别见[启动规范](startup.md)、[导航规范](navigation.md)和[平台回收补货规范](platform_restock.md)。
 
 ## 5. 验证状态与已知边界
 

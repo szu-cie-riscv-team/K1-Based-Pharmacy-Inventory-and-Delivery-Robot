@@ -17,6 +17,9 @@ def operator(context):
     voice = LaunchConfiguration('voice_config_dir').perform(context) or configs
     fetch = LaunchConfiguration('fetch_config_file').perform(context) or os.path.join(configs, 'fetch.yaml')
     parameters = [config, {'config_dir': configs, 'voice_config_dir': voice, 'fetch_config_file': fetch}]
+    maps = LaunchConfiguration('maps_directory', default='').perform(context)
+    if maps:
+        parameters.append({'maps_directory': maps})
     catalog = LaunchConfiguration('drug_catalog_file').perform(context)
     if catalog:
         parameters.append({'drug_catalog_file': catalog})
@@ -35,6 +38,7 @@ def generate_launch_description():
         DeclareLaunchArgument('voice_config_dir', default_value=''),
         DeclareLaunchArgument('drug_catalog_file', default_value=''),
         DeclareLaunchArgument('fetch_config_file', default_value=''),
+        DeclareLaunchArgument('maps_directory', default_value=''),
         OpaqueFunction(function=operator),
         ExecuteProcess(prefix='taskset -c 4-7' if platform.machine() == "riscv64" else "", cmd=['python3', '-m', 'http.server', LaunchConfiguration('http_port'),
                             '--bind', '0.0.0.0', '--directory', os.path.join(share, 'web')],

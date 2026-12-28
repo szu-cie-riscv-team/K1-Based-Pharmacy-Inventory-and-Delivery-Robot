@@ -105,7 +105,7 @@ OCR 准备、排队、结果和错误不占用原操作槽，不写入 `operatio
 | 参数/项目 | 规则 |
 | --- | --- |
 | 默认 HTTP / Foxglove 端口 | HTTP 8080，Foxglove Bridge 8765；修改 Bridge 端口需同步前端连接地址 |
-| `maps_directory` | 默认 `config/maps`；地图、点位、仓库与库存文件的位置基准 |
+| `maps_directory` | 地图、点位、仓库与库存文件的目录。整机启动时取仓库 JSON 所在目录，独立启动时随仓默认值为 `config/maps` |
 | `navigation_use_composition` | 代码默认 `true`，使用 isolated Nav2 容器；当前交付 `config/web.yaml` 设为 `false`，保留多进程 |
 | `mode_prepare_timeout_sec` | 默认 60 s；等待用户提交初始位姿本身不计时 |
 | `navigation_control_timeout_ms` | 默认 1000 ms（允许 1～2000 ms）；不是行程时限 |

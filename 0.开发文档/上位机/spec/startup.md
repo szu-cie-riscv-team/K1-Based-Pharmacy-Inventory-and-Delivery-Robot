@@ -156,7 +156,7 @@ services → inspect manager → inference ready
 | `yolo_params`、`depth_params_file`、`target_transform_params_file`、`cv_params_file` | 缺省为各感知包模板，可显式指定现场文件 | AI、depth、target_transform、按需 CV |
 | `voice_input_params`、`voice_command_params` | 默认包模板 | 语音输入与意图节点 ROS 参数 |
 | `camera_params_file` | 默认 bringup 包 `camera_front.yaml` | RealSense 相机参数；默认取流规格见[深度与坐标变换规范](depth_tf.md) |
-| `web_config` | 默认 `config_dir/web.yaml`，不存在时使用 web 包模板 | web_operator/Foxglove 参数；地图目录、设备、模式窗口等 |
+| `web_config` | 默认 `config_dir/web.yaml`，不存在时使用 web 包模板 | web_operator/Foxglove 参数。整机启动时网页地图目录由 `warehouse_config_file` 的父目录覆盖 |
 
 ### 4.2 任务配置与现场路径
 

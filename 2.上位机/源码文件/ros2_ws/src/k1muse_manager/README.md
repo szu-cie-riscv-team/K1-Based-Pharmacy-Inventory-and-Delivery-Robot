@@ -136,7 +136,7 @@ RestockPick ──enable_ocr=false──────────────▶ 
 | `config/task_points.yaml` | 命名标点模板 |
 | `config/voice_command.yaml` | 唤醒词/导航词/取消词 |
 
-`fetch.yaml`/`fetch-restock.yaml` 的主要段：`search`、`approach`、`framing`、`limits`、`grasp`（front/top）、`navigation`、`qr`、`delivery`、`restock`（`yolo_drug_map`、`platform`、`layers`、`depth`、`placement_profile`、`placement_margin_m`）。模型/地图/OCR 资源路径均相对于仓库根目录。
+`fetch.yaml`/`fetch-restock.yaml` 的主要段：`search`、`approach`、`framing`、`limits`、`grasp`（front/top）、`navigation`、`qr`、`delivery`、`restock`（`yolo_drug_map`、`platform`、`layers`、`depth`、`placement_profile`、`placement_margin_m`）。模型/地图/OCR 资源路径均相对于上位机源码根目录（`2.上位机/源码文件/`）。
 
 `scripts/task_debug.py` 通过 `/k1muse/task/control` 与 Action 做调试，支持 `inspect`、`preview`、`reload`、`confirm_empty`、`pause`、`next`、`continue`、`cancel`、`breakpoints`、`fetch`、`survey`、`delivery`、`inventory_get`、`inventory_set`；只读 `inspect` 可直接使用，`fetch/survey` 会提交真实业务任务。
 

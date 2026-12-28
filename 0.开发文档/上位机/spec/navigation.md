@@ -149,7 +149,7 @@ Nav2 分支经 `/cmd_vel_nav` 到 velocity_smoother，再输出 `/cmd_vel_nav_sm
 | `ros2_ws/src/k1muse_web/scripts/map_store.py` | PGM/YAML 解析、地图 ID 计算、点位格式校验和原子写盘 |
 | `config/web.yaml` 或 `ros2_ws/src/k1muse_web/config/web.yaml` | 地图目录、导航组合开关、模式准备窗口和 Foxglove 配置 |
 
-`maps_directory` 默认为 `config/maps`；地图、点位文件遵循[仓库规范](warehouse.md)中的路径约定。地图列表和点位操作以 `map_id` 选择文件，不把“最近修改时间”策略作为唯一选图方式。
+整机启动时 `maps_directory` 取仓库 JSON 所在目录，网页独立启动时随仓默认值为 `config/maps`；地图、点位文件遵循[仓库规范](warehouse.md)中的路径约定。地图列表和点位操作以 `map_id` 选择文件，不把“最近修改时间”策略作为唯一选图方式。
 
 ### 4.3 时间窗口与诊断
 

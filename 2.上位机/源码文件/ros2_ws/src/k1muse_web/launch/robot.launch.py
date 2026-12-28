@@ -50,6 +50,7 @@ def start(context):
     nodes = [
         include(web, 'web', {'config': args['web_config'], 'config_dir': configs,
                             'voice_config_dir': voice_configs, 'drug_catalog_file': catalog,
+                            'maps_directory': str(Path(args['warehouse_config_file']).absolute().parent),
                             'fetch_config_file': args['fetch_config_file']}),
         include(bringup, 'camera', {'params_file': args['camera_params_file']}),
         include(perception, 'depth', {'input_mode': 'off',

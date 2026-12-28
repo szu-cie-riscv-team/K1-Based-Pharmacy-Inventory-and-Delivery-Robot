@@ -36,7 +36,7 @@
 | `enable_yolo` | `true` | 是否启用 YOLO 检测（OCR 要求为 true） |
 | `enable_ocr` | `false` | 是否创建 OCR 组件；OCR 构造失败只记录错误，不退出共享进程 |
 | `ocr_params` | 包内 `config/ocr.yaml` | OCR 模型与参数文件 |
-| `config_dir` | `config` | 统一配置目录（相对仓库根或绝对路径） |
+| `config_dir` | `config` | 统一配置目录（从上位机源码根目录启动时使用相对路径，也可指定绝对路径） |
 | `voice_config_dir` | 同 `config_dir` | 语音意图/云端/本地配置文件目录 |
 | `voice_startup_mode` | 空 | 覆盖 `voice_intent.yaml` 的 `rules/cloud/local` |
 | `voice_input_params`、`voice_command_params` | 包内默认 YAML | 语音输入与意图节点参数 |
